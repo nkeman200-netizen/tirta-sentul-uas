@@ -11,7 +11,7 @@
  Target Server Version : 80402 (8.4.2)
  File Encoding         : 65001
 
- Date: 12/12/2026 09:16:50
+ Date: 12/12/2026 13:35:49
 */
 
 SET NAMES utf8mb4;
@@ -46,15 +46,19 @@ DROP TABLE IF EXISTS `fasilitas`;
 CREATE TABLE `fasilitas`  (
   `id` int NOT NULL AUTO_INCREMENT,
   `nama` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
-  `deskripsi_singkat` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `deskripsi_singkat` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `deskripsi_detail` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `gambar` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of fasilitas
 -- ----------------------------
+INSERT INTO `fasilitas` VALUES (1, 'Kolam Lintasan Semi-Indoor', 'Kolam beratap kanopi teduh dengan lintasan atletik yang nyaman.', 'Kolam beratap kanopi teduh dengan 6 lintasan renang atletik dan kedalaman bertingkat 1 hingga 2 meter.', 'assets/images/indoor-pool.jpg');
+INSERT INTO `fasilitas` VALUES (2, 'Sentul Hall Venue', 'Gedung pertemuan aula megah untuk berbagai acara besar.', 'Gedung pertemuan aula megah berpilar klasik Romawi dengan kapasitas ratusan tamu dan area parkir sangat luas.', 'assets/images/facade-entrance.jpg');
+INSERT INTO `fasilitas` VALUES (3, 'Waterpark & Ember Tumpah', 'Wahana air seru dengan seluncuran dan ember tumpah raksasa.', 'Wahana air ceria untuk keluarga dengan seluncuran berkelok, ember tumpah raksasa, dan kolam dangkal aman.', 'assets/images/waterpark-slides.jpg');
+INSERT INTO `fasilitas` VALUES (4, 'Gazebo & Lounge Tepi Kolam', 'Area istirahat teduh untuk bersantai melepas penat.', 'Area istirahat teduh dilengkapi gazebo kayu bersih dan kursi malas modern yang bebas digunakan pengunjung.', 'assets/images/relax-gazebo.jpg');
 
 -- ----------------------------
 -- Table structure for layanan
@@ -68,11 +72,15 @@ CREATE TABLE `layanan`  (
   `satuan` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of layanan
 -- ----------------------------
+INSERT INTO `layanan` VALUES (1, 'tiket weekday', 'tiket_weekend', 15000, 'tiket', 1);
+INSERT INTO `layanan` VALUES (2, 'Tiket WeekEnd', 'tiket_weekend', 20000, 'tiket', 1);
+INSERT INTO `layanan` VALUES (3, 'Ban Pelampung', 'tambahan', 5000, 'buah', 1);
+INSERT INTO `layanan` VALUES (4, 'Rompi Pelampung', 'tambahan', 5000, 'buah', 1);
 
 -- ----------------------------
 -- Table structure for pengaturan
@@ -83,13 +91,14 @@ CREATE TABLE `pengaturan`  (
   `jadwal_operasional` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `alamat` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `no_wa` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
-  `linnk_maps` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `link_maps` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of pengaturan
 -- ----------------------------
+INSERT INTO `pengaturan` VALUES (1, 'Setiap Hari, 07.00 – 17.00 WIB', 'Jl. Gatot Subroto No. 8, Sidanegara, Cilacap', '6285326125864', 'https://maps.google.com/?q=Sentul+Waterpark+Cilacap');
 
 -- ----------------------------
 -- Table structure for transaksi
@@ -127,10 +136,13 @@ CREATE TABLE `users`  (
   `password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `username`(`username` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of users
 -- ----------------------------
+INSERT INTO `users` VALUES (1, 'sofyan yunus rohman', 'sofyan@sentul.com', '$2y$12$TvKC/u7zL9r981U1qt4GXOM6Wdf29o5W.QUNF6DzX/aeKGMBCOef');
+INSERT INTO `users` VALUES (2, 'eqy priska pratama', 'eqy@sentul.com', '$2y$12$jTDli1olFO/1v3X91UzpJO7RwN/nlF/1Ns0usrJl421ib/b5A.g9G');
+INSERT INTO `users` VALUES (3, 'dokter qolby al hasani', 'dokter@sentul.com', '$2y$12$wNvsGB1fZNu37UOXoUayYu.aXTWAXLA7S2T4bDKbUoRIBYaZNTQp2');
 
 SET FOREIGN_KEY_CHECKS = 1;
