@@ -11,7 +11,7 @@
  Target Server Version : 80402 (8.4.2)
  File Encoding         : 65001
 
- Date: 12/12/2026 13:35:49
+ Date: 14/12/2026 12:22:10
 */
 
 SET NAMES utf8mb4;
@@ -77,7 +77,7 @@ CREATE TABLE `layanan`  (
 -- ----------------------------
 -- Records of layanan
 -- ----------------------------
-INSERT INTO `layanan` VALUES (1, 'tiket weekday', 'tiket_weekend', 15000, 'tiket', 1);
+INSERT INTO `layanan` VALUES (1, 'Tiket WeekdDay', 'tiket_weekend', 15000, 'tiket', 1);
 INSERT INTO `layanan` VALUES (2, 'Tiket WeekEnd', 'tiket_weekend', 20000, 'tiket', 1);
 INSERT INTO `layanan` VALUES (3, 'Ban Pelampung', 'tambahan', 5000, 'buah', 1);
 INSERT INTO `layanan` VALUES (4, 'Rompi Pelampung', 'tambahan', 5000, 'buah', 1);
@@ -118,7 +118,9 @@ CREATE TABLE `transaksi`  (
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `kode_tiket`(`kode_tiket` ASC) USING BTREE,
-  UNIQUE INDEX `midtrans_order_id`(`midtrans_order_id` ASC) USING BTREE
+  UNIQUE INDEX `midtrans_order_id`(`midtrans_order_id` ASC) USING BTREE,
+  INDEX `id_user`(`id_user` ASC) USING BTREE,
+  CONSTRAINT `id_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
