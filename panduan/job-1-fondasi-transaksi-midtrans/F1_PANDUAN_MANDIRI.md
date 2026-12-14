@@ -12,16 +12,15 @@
 
 ## TAHAP 0: Persiapan Lokal & Repositori GitHub
 
-1. **Nyalakan XAMPP:** Jalankan modul **Apache** dan **MySQL** di XAMPP Control Panel.
+1. **Nyalakan Web Server Lokal (Laragon / XAMPP):** Jalankan modul **Apache** dan **MySQL**.
 2. **Clone Repositori GitHub:**
    - Pastikan 2 anggota tim lain sudah diundang sebagai *Collaborator* di repo `nkeman200-netizen/tirta-sentul-uas`.
-   - Buka terminal di `C:\xampp\htdocs\` lalu jalankan:
+   - Buka terminal di folder root web server lokal (mis. folder `www` Laragon atau `htdocs`), lalu jalankan:
      ```bash
-     cd C:\xampp\htdocs
      git clone https://github.com/nkeman200-netizen/tirta-sentul-uas.git sentul-uas
      cd sentul-uas
      ```
-   *(Catatan: folder `panduan/` sudah tersedia lebih dulu di `main` di luar Epik 0 — biarkan utuh agar tetap bisa dibaca tim).*
+   *(Catatan: jika folder lokalmu sudah terhubung ke repo bersama, cukup pastikan berada di branch `main` terbaru. Folder `panduan/` sudah tersedia di `main` di luar Epik 0 agar tetap bisa dibaca tim).*
 3. **Siapkan Akun Midtrans Sandbox (Gratis):**
    - Daftar di `dashboard.sandbox.midtrans.com` (mode **Sandbox**), lalu catat **Client Key** (`SB-Mid-client-...`) dan **Server Key** (`SB-Mid-server-...`) di *Settings ➔ Access Keys*.
    - **JANGAN PERNAH** meng-commit kunci asli ke GitHub!
@@ -38,10 +37,10 @@
 <details>
 <summary><strong>Commit #1 — Struktur Folder, Migrasi Aset UTS, & .gitignore</strong></summary>
 
-- **Target File:** `.gitignore`, `style.css`, `script.js`, folder `assets/images/` (salin dari proyek UTS), `assets/images/fasilitas/.gitkeep`.
+- **Target File:** `.gitignore`, `style.css`, `script.js`, `index.php`, `tentang.php`, `fasilitas.php`, folder `assets/images/` (salin dari proyek UTS), `assets/images/fasilitas/.gitkeep`.
 - **Kontrak Wajib:**
   - Di dalam `.gitignore`, tulis minimal: `config/midtrans.php`.
-  - Salin utuh `style.css`, `script.js`, dan semua gambar dari proyek UTS `sentul` ke repo ini.
+  - Salin utuh `style.css`, `script.js`, semua gambar, serta `index.html`, `tentang.html`, `fasilitas.html` dari proyek UTS `sentul` lalu langsung rename ke `.php` (`index.php`, `tentang.php`, `fasilitas.php`) agar tidak bentrok `index.html` vs `index.php`.
 - **Alur Kerja:**
   1. Buat folder `config/`, `database/`, `includes/`, `assets/images/fasilitas/`, `admin/assets/`, `admin/layout/`, `admin/transaksi/`, `admin/layanan/`, `admin/fasilitas/`.
   2. Salin aset UTS dan buat `.gitignore`.
@@ -64,8 +63,8 @@
 - **Alur Logika (Pseudocode SQL):**
   1. `CREATE DATABASE IF NOT EXISTS db_tirta_sentul; USE db_tirta_sentul;`.
   2. Buat tabel induk: `users`, `layanan`, `fasilitas`, `pengaturan`.
-  3. Buat `transaksi` dengan `FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE SET NULL`.
-  4. Buat `detail_transaksi` dengan `FOREIGN KEY (id_transaksi) ... ON DELETE CASCADE` dan `FOREIGN KEY (id_layanan) ... ON DELETE RESTRICT`.
+  3. Buat `transaksi` dengan kolom `id_user INT NULL` (merujuk ke `users(id)`, bisa ditambahkan `FOREIGN KEY (id_user) REFERENCES users(id) ON DELETE SET NULL`).
+  4. Buat `detail_transaksi` dengan `FOREIGN KEY (id_transaksi) REFERENCES transaksi(id) ON DELETE CASCADE` dan `FOREIGN KEY (id_layanan) REFERENCES layanan(id) ON DELETE RESTRICT`.
 - **Checklist Uji Coba:**
   - [ ] Import lewat phpMyAdmin ➔ 0 error, cek menu *Designer* pastikan garis relasi terlihat jelas.
 - **Perintah Git:**
@@ -83,11 +82,11 @@
 - **Target File:** `database/db_tirta_sentul.sql`, `config/koneksi.php`, `config/midtrans.example.php`.
 - **Kontrak Wajib:**
   - `config/koneksi.php` wajib menyetel `date_default_timezone_set('Asia/Jakarta');` dan menyediakan `$conn` (**Pola A**).
-  - Seed 3 akun petugas di `users` memakai hasil `password_hash()` (bukan teks polos), data awal `layanan` (`tiket_weekday` `15000`, `tiket_weekend` `20000`, & 3 item `tambahan`), 4 `fasilitas` UTS, dan 1 baris `pengaturan` (`id_pengaturan = 1`).
+  - Seed 3 akun petugas di `users` memakai hasil `password_hash()` (bukan teks polos dan bukan `SHA2`), data awal `layanan` (`tiket_weekday` `15000`, `tiket_weekend` `20000`, & item `tambahan`), 4 `fasilitas` UTS, dan 1 baris `pengaturan` (`id = 1`).
   - `config/midtrans.example.php` berisi placeholder `$midtrans_client_key` & `$midtrans_server_key`.
 - **Checklist Uji Coba:**
   - [ ] Import ulang `.sql` ➔ 6 tabel terisi data awal.
-  - [ ] Buka `http://localhost/sentul-uas/config/koneksi.php` ➔ layar putih bersih tanpa error.
+  - [ ] Buka `config/koneksi.php` di browser lokal (mis. `http://uas.test/config/koneksi.php` atau `http://localhost/sentul-uas/config/koneksi.php`) ➔ layar putih bersih tanpa error.
 - **Perintah Git:**
   ```bash
   git add database/db_tirta_sentul.sql config/koneksi.php config/midtrans.example.php
@@ -120,7 +119,7 @@
 
 - **Target File:** `admin/layout/header_admin.php`, `admin/layout/footer_admin.php`, `admin/cek_session.php` (placeholder sementara).
 - **Kontrak Wajib:**
-  - Definisikan `$base_admin = "/sentul-uas/admin";` di `header_admin.php` agar path CSS dan link menu aman dipanggil dari subfolder (`admin/transaksi/`, `admin/layanan/`, `admin/fasilitas/`).
+  - Definisikan `$base_admin` di `header_admin.php` (mis. `"/admin"` untuk virtual host Laragon seperti `.test`, atau `"/sentul-uas/admin"` untuk akses subfolder) agar path CSS dan link menu aman dipanggil dari subfolder (`admin/transaksi/`, `admin/layanan/`, `admin/fasilitas/`).
   - Panggil keempat CSS di `<head>`: `admin.css`, `job1.css`, `job2.css`, dan `job3.css`.
   - Siapkan 8 menu sidebar: Dashboard, Verifikasi Kode, Transaksi Walk-in, Riwayat Transaksi, Master Layanan, CMS Fasilitas, Pengaturan Situs, dan Logout.
   - Buat `admin/cek_session.php` placeholder 2 baris (`session_start();`) sementara agar halaman Job 1 & Job 3 tidak fatal error saat di-`require_once` sebelum Job 2 menyelesaikan PR autentikasi sungguhan.
@@ -133,7 +132,7 @@
   git push -u origin feat/job1-fondasi
   ```
   *Buka GitHub ➔ buat Pull Request dari `feat/job1-fondasi` ke `main` ➔ Merge ➔ kabari Job 2 & Job 3 untuk langsung `git clone` dan mulai paralel!*
-- **Cek Pemahaman:** *Mengapa di `header_admin.php` kita menggunakan `$base_admin = "/sentul-uas/admin"` daripada path relatif `dashboard.php`?*
+- **Cek Pemahaman:** *Mengapa di `header_admin.php` kita menggunakan variabel `$base_admin` daripada menulis link relatif seperti `dashboard.php`?*
 
 </details>
 
@@ -153,17 +152,17 @@ git checkout -b feat/job1-transaksi-midtrans
 
 - **Target File:** `pesan_tiket.php`
 - **Kontrak Wajib:**
-  - Ambil seluruh layanan aktif (`SELECT * FROM layanan WHERE status_aktif = 1`).
-  - Field `<form action="proses_pesan.php" method="POST" id="form-pesan">`: `nama_pengunjung`, `no_hp`, `tanggal_kunjungan` (`min="<?= date('Y-m-d'); ?>"`), `qty_tiket` (`min="1"`), serta daftar layanan `tambahan` (`qty_tambahan[id_layanan]`, `min="0"`).
+  - Ambil seluruh layanan aktif (`SELECT * FROM layanan WHERE is_active = 1`).
+  - Field `<form action="proses_pesan.php" method="POST" id="form-pesan">`: `nama_pengunjung` (wajib di online), `no_hp` (wajib di online), `tanggal_kunjungan` (`min="<?= date('Y-m-d'); ?>"`), `qty_tiket` (`min="1"`), serta daftar layanan `tambahan` (`qty_tambahan[id]`, `min="0"`).
   - Simpan angka harga Weekday & Weekend pada atribut `data-harga` agar bisa dibaca JavaScript.
 - **Checklist Uji Coba:**
-  - [ ] Buka `http://localhost/sentul-uas/pesan_tiket.php` ➔ layanan tampil dari database dan tanggal kemarin tidak bisa dipilih.
+  - [ ] Buka `pesan_tiket.php` di browser lokal ➔ layanan tampil dari database dan tanggal kemarin tidak bisa dipilih.
 - **Perintah Git:**
   ```bash
   git add pesan_tiket.php
   git commit -m "feat(checkout): buat tampilan form pemesanan tiket guest checkout"
   ```
-- **Cek Pemahaman:** *Mengapa daftar harga diambil dengan syarat `WHERE status_aktif = 1`?*
+- **Cek Pemahaman:** *Mengapa daftar harga diambil dengan syarat `WHERE is_active = 1`?*
 
 </details>
 
@@ -219,7 +218,7 @@ git checkout -b feat/job1-transaksi-midtrans
   2. Fungsi `mintaSnapToken($order_id, $total_harga, $nama, $no_hp)`: `POST` JSON ke `https://app.sandbox.midtrans.com/snap/v1/transactions`, kembalikan `$hasil['token']`.
   3. Fungsi `cekStatusMidtrans($order_id)`: `GET` ke `https://api.sandbox.midtrans.com/v2/{$order_id}/status`, kembalikan array hasil `json_decode`.
 - **Checklist Uji Coba:**
-  - [ ] `git status` bersih dari `config/midtrans.php` & ekstensi `curl` PHP XAMPP aktif.
+  - [ ] `git status` bersih dari `config/midtrans.php` & ekstensi `curl` PHP aktif.
 - **Perintah Git:**
   ```bash
   git add config/midtrans_helper.php
@@ -236,8 +235,8 @@ git checkout -b feat/job1-transaksi-midtrans
 - **Alur Logika (Pseudocode PHP + JS):**
   1. Di `bayar.php`: query transaksi & rincian item berdasarkan `$_GET['order_id']`. Jika sudah `lunas`, langsung redirect ke `tiket.php?kode=...`. Jika masih `menunggu`, panggil `mintaSnapToken(...)`, muat `snap.js` Sandbox, pasang tombol **"Bayar Sekarang"** (`window.snap.pay(...)` ➔ `onSuccess` redirect ke `proses_verifikasi_bayar.php?order_id=...`) dan tombol sekunder *"Cek Status Pembayaran"*.
   2. Di `proses_verifikasi_bayar.php`: jika sudah `lunas` + punya kode, langsung redirect ke `tiket.php` (anti dobel saat refresh). Jika belum, panggil `cekStatusMidtrans($order_id)`:
-     - Jika `'settlement'` / `'capture'`: generate `kode_tiket` (`"TS-" . date('Ymd', strtotime($tgl)) . "-" . strtoupper(substr(uniqid(), -4))`), `UPDATE transaksi SET status = 'lunas', kode_tiket = ? WHERE id_transaksi = ?`, lalu redirect ke `tiket.php?kode=...`.
-     - Jika `'pending'`: kembali ke `bayar.php` dengan pesan tunggu; jika `'expire'/'cancel'/'deny'`: update status `'batal'`.
+     - Jika `'settlement'` / `'capture'`: generate `kode_tiket` (`"TS-" . date('Ymd', strtotime($tgl)) . "-" . strtoupper(substr(uniqid(), -4))`), `UPDATE transaksi SET status = 'lunas', kode_tiket = ? WHERE id = ?`, lalu redirect ke `tiket.php?kode=...`.
+     - Jika `'pending'` atau `'expire'/'cancel'/'deny'`: kembali ke `bayar.php` dengan pesan status yang sesuai (tetap `'menunggu'` agar bisa bayar ulang / buat pesanan baru).
 - **Checklist Uji Coba:**
   - [ ] Uji bayar pakai Midtrans Payment Simulator ➔ status di DB berubah menjadi `lunas` dan `kode_tiket` terbit otomatis!
 - **Perintah Git:**
@@ -280,8 +279,8 @@ git checkout -b feat/job1-transaksi-midtrans
 - **Kontrak Wajib:** Baris 1 wajib `require_once 'cek_session.php';` & `require_once '../config/koneksi.php';`, bungkus dengan `header_admin.php` & `footer_admin.php`. Tambahkan style kartu verifikasi khusus di `admin/assets/job1.css`.
 - **Alur Logika (Pseudocode PHP):**
   1. Form `GET` input `kode` + tombol *"Cek Kode"*.
-  2. Query `transaksi` (plus `LEFT JOIN users` untuk nama verifikator bila sudah dipakai) & `detail_transaksi JOIN layanan`.
-  3. Tampilkan 1 dari **6 kondisi jelas**: (1) Tidak ditemukan, (2) Belum lunas / batal, (3) Sudah pernah dipakai, (4) Kadaluarsa (`< hari ini`), (5) Belum waktunya (`> hari ini`), atau (6) **TIKET VALID — SIAP MASUK** beserta daftar item yang harus diserahkan kasir!
+  2. Query `transaksi` (plus `LEFT JOIN users u ON t.id_user = u.id` untuk nama verifikator bila sudah dipakai) & `detail_transaksi JOIN layanan`.
+  3. Tampilkan 1 dari **6 kondisi jelas**: (1) Tidak ditemukan, (2) Belum lunas (`menunggu`), (3) Sudah pernah dipakai (`terpakai`), (4) Kadaluarsa (`lunas` & `< hari ini`), (5) Belum waktunya (`lunas` & `> hari ini`), atau (6) **TIKET VALID — SIAP MASUK** beserta daftar item yang harus diserahkan kasir!
 - **Checklist Uji Coba:**
   - [ ] Cari kode tiket valid hari ini ➔ muncul status VALID & daftar item.
 - **Perintah Git:**
@@ -299,7 +298,7 @@ git checkout -b feat/job1-transaksi-midtrans
 - **Target File:** `admin/verifikasi.php`
 - **Alur Logika (Pseudocode PHP):**
   1. Pada kondisi **TIKET VALID**, tampilkan tombol `<form method="POST">` **"Konfirmasi Masuk / Redeem Tiket"** (dengan `confirm()` JS).
-  2. Saat POST: jalankan `UPDATE transaksi SET status = 'sudah_dipakai', id_user = ? WHERE id_transaksi = ? AND status = 'lunas' AND tanggal_kunjungan = CURDATE()`.
+  2. Saat POST: jalankan `UPDATE transaksi SET status = 'terpakai', id_user = ? WHERE id = ? AND status = 'lunas' AND tanggal_kunjungan = CURDATE()`.
   3. Cek `mysqli_affected_rows($conn) > 0` untuk menampilkan notifikasi sukses/gagal.
 - **Checklist Uji Coba:**
   - [ ] Klik Redeem ➔ sukses; cari kode yang sama lagi ➔ langsung ditolak dengan status **"SUDAH PERNAH DIPAKAI"**!
@@ -318,11 +317,11 @@ git checkout -b feat/job1-transaksi-midtrans
 - **Target File:** `admin/transaksi/tambah.php`, `admin/assets/job1.css`
 - **Kontrak Wajib:**
   - Baris 1 wajib `require_once '../cek_session.php';` & `require_once '../../config/koneksi.php';`.
-  - Ambil seluruh layanan aktif (`SELECT * FROM layanan WHERE status_aktif = 1 ORDER BY kategori, nama_layanan`).
+  - Ambil seluruh layanan aktif (`SELECT * FROM layanan WHERE is_active = 1 ORDER BY kategori, nama`).
 - **Alur Logika (HTML + JS):**
-  1. `<form action="proses_tambah.php" method="POST" id="form-walkin">`: `nama_pengunjung` (wajib), `no_hp` (opsional), `tanggal_kunjungan` (default hari ini).
-  2. Tabel multi-item: setiap baris menampilkan nama layanan, kategori, harga (`data-harga`), input `name="qty[<?= $row['id_layanan']; ?>]"` (`min="0" value="0"`), dan sel subtotal baris.
-  3. JS: hitung subtotal per baris + **Grand Total** real-time saat angka diketik, serta validasi `submit` (nama tidak kosong & minimal 1 item `qty > 0`).
+  1. `<form action="proses_tambah.php" method="POST" id="form-walkin">`: `nama_pengunjung` (opsional agar antrean loket cepat), `no_hp` (opsional), `tanggal_kunjungan` (default hari ini).
+  2. Tabel multi-item: setiap baris menampilkan nama layanan, kategori, harga (`data-harga`), input `name="qty[<?= $row['id']; ?>]"` (`min="0" value="0"`), dan sel subtotal baris.
+  3. JS: hitung subtotal per baris + **Grand Total** real-time saat angka diketik, serta validasi `submit` (minimal 1 item `qty > 0`).
 - **Checklist Uji Coba:**
   - [ ] Isi `2` tiket + `1` ban ➔ subtotal & grand total otomatis akurat; submit saat semua `0` ➔ ditolak JS.
 - **Perintah Git:**
@@ -338,10 +337,10 @@ git checkout -b feat/job1-transaksi-midtrans
 <summary><strong>Commit #15 — Proses Simpan Transaksi Walk-in Multi-Item (admin/transaksi/proses_tambah.php)</strong></summary>
 
 - **Target File:** `admin/transaksi/proses_tambah.php`
-- **Kontrak Wajib:** Hitung ulang harga & total di PHP dari tabel `layanan`; status langsung `'sudah_dipakai'`, sumber `'walkin'`, `id_user = $_SESSION['id_user']`.
+- **Kontrak Wajib:** Hitung ulang harga & total di PHP dari tabel `layanan`; status langsung `'terpakai'`, sumber `'walkin'`, `id_user = $_SESSION['id_user']`; bila `nama_pengunjung` atau `no_hp` kosong, simpan `NULL`.
 - **Alur Logika (Pseudocode PHP):**
-  1. Loop `$_POST['qty']`: untuk setiap `$id_layanan => $qty` di mana `(int)$qty > 0`, ambil harga asli dari tabel `layanan` (`status_aktif = 1`), hitung `subtotal`, masukkan ke array `$items[]`, akumulasi `$total_harga`.
-  2. Jika `$items` kosong atau nama kosong ➔ kembali ke `tambah.php?error=1`.
+  1. Loop `$_POST['qty']`: untuk setiap `$id_layanan => $qty` di mana `(int)$qty > 0`, ambil harga asli dari tabel `layanan` (`is_active = 1`), hitung `subtotal`, masukkan ke array `$items[]`, akumulasi `$total_harga`.
+  2. Jika `$items` kosong ➔ kembali ke `tambah.php?error=1`.
   3. Generate `kode_tiket` (`TS-YYYYMMDD-XXXX`), `INSERT INTO transaksi`, ambil `$id_transaksi = mysqli_insert_id($conn)`, lalu loop `INSERT INTO detail_transaksi` dengan *price snapshot* `harga_satuan`.
   4. Redirect langsung ke `detail.php?id=<?= $id_transaksi; ?>&baru=1` (halaman Detail & Cetak Struk milik Job 2!).
 - **Checklist Uji Coba:**

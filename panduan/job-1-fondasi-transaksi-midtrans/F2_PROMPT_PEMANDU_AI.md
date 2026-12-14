@@ -28,18 +28,18 @@ KONTEKS DNA PROYEK & KONTRAK BERSAMA (MODEL R1):
 - Stack: HTML5, CSS3 murni (zonasi `admin.css` global + `job1.css`/`job2.css`/`job3.css` anti-konflik), JS Vanilla, PHP Native, MySQL (**MySQLi Prosedural** dengan `mysqli_prepare()` & `password_hash()`).
 - Fungsi tambahan yang diizinkan di Job 1: `date()`/`strtotime()` dan `cURL` (khusus Midtrans Sandbox).
 - 6 Tabel Database (`db_tirta_sentul`):
-  1. `users` (`id_user` PK, `nama_lengkap`, `username` UK, `password_hash`)
-  2. `layanan` (`id_layanan` PK, `nama_layanan`, `kategori` ENUM `'tiket_weekday','tiket_weekend','tambahan'`, `harga`, `satuan`, `status_aktif`)
-  3. `transaksi` (`id_transaksi` PK, `kode_tiket` UK NULL, `sumber` ENUM `'online','walkin'`, `nama_pengunjung`, `no_hp`, `tanggal_kunjungan`, `total_harga`, `status` ENUM `'menunggu','lunas','sudah_dipakai','batal'`, `midtrans_order_id` UK NULL, `id_user` FK NULL, `created_at`)
-  4. `detail_transaksi` (`id_detail` PK, `id_transaksi` FK CASCADE, `id_layanan` FK RESTRICT, `qty`, `harga_satuan`, `subtotal`)
-  5. `fasilitas` (`id_fasilitas` PK, `nama_fasilitas`, `deskripsi_singkat`, `deskripsi_detail`, `gambar`)
-  6. `pengaturan` (`id_pengaturan` PK=1, `jam_buka`, `alamat`, `no_wa`, `link_maps`)
+  1. `users` (`id` PK, `nama_lengkap`, `username` UK, `password`)
+  2. `layanan` (`id` PK, `nama`, `kategori` ENUM `'tiket_weekend','tiket_weekday','tambahan'`, `harga`, `satuan`, `is_active`)
+  3. `transaksi` (`id` PK, `kode_tiket` UK NULL, `sumber` ENUM `'online','walkin'`, `nama_pengunjung` NULL, `no_hp` NULL, `tanggal_kunjungan`, `total_harga`, `status` ENUM `'menunggu','lunas','terpakai'`, `midtrans_order_id` UK NULL, `id_user` NULL, `created_at`)
+  4. `detail_transaksi` (`id` PK, `id_transaksi` FK CASCADE, `id_layanan` FK RESTRICT, `qty`, `harga_satuan`, `subtotal`)
+  5. `fasilitas` (`id` PK, `nama`, `deskripsi_singkat`, `deskripsi_detail`, `gambar`)
+  6. `pengaturan` (`id` PK=1, `jadwal_operasional`, `alamat`, `no_wa`, `link_maps`)
 - Aturan Bisnis Kritis Job 1:
   - Server Key Midtrans disimpan di `config/midtrans.php` yang WAJIB masuk `.gitignore`.
   - Harga & total WAJIB dihitung ulang di server PHP (`proses_pesan.php` & `admin/transaksi/proses_tambah.php`) dari tabel `layanan`.
   - Auto Weekday (`date('N')` 1–5) vs Weekend (`6–7`); verifikasi Midtrans wajib *server-side* (`GET /v2/{order_id}/status`) sebelum status menjadi `'lunas'` & terbit `kode_tiket` (`TS-YYYYMMDD-XXXX`).
-  - Tiket berlaku tepat 1 hari; Redeem di `admin/verifikasi.php` hanya sah jika `status = 'lunas' AND tanggal_kunjungan = CURDATE()`, lalu simpan `id_user = $_SESSION['id_user']` dan `status = 'sudah_dipakai'`.
-  - Walk-in Multi-Item menyimpan `sumber='walkin'`, `status='sudah_dipakai'`, `id_user=$_SESSION['id_user']`, lalu memakai `mysqli_insert_id($conn)` untuk menyimpan rincian ke `detail_transaksi` dan redirect ke `detail.php?id=...`.
+  - Tiket berlaku tepat 1 hari; Redeem di `admin/verifikasi.php` hanya sah jika `status = 'lunas' AND tanggal_kunjungan = CURDATE()`, lalu simpan `id_user = $_SESSION['id_user']` dan `status = 'terpakai'`.
+  - Walk-in Multi-Item menyimpan `sumber='walkin'`, `status='terpakai'`, `id_user=$_SESSION['id_user']` (`nama_pengunjung` & `no_hp` boleh `NULL`), lalu memakai `mysqli_insert_id($conn)` untuk menyimpan rincian ke `detail_transaksi` dan redirect ke `detail.php?id=...`.
 
 PETA 16 LANGKAH COMMIT JOB 1:
 - Commit 1 (`feat/job1-fondasi`): Struktur folder + migrasi aset UTS + `.gitignore`.

@@ -121,42 +121,42 @@ Semua anggota **WAJIB** menggunakan persis nama database, nama tabel, nama kolom
 ### Tabel 1: `users` (Akun Petugas Login — Seed 3 Akun)
 | Kolom | Tipe Data | Keterangan |
 | :--- | :--- | :--- |
-| `id_user` | `INT AUTO_INCREMENT PRIMARY KEY` | ID unik petugas |
+| `id` | `INT AUTO_INCREMENT PRIMARY KEY` | ID unik petugas |
 | `nama_lengkap` | `VARCHAR(100) NOT NULL` | Nama petugas yang tampil di dashboard & riwayat |
-| `username` | `VARCHAR(50) NOT NULL UNIQUE` | Username login |
-| `password_hash` | `VARCHAR(255) NOT NULL` | Hasil `password_hash($pass, PASSWORD_DEFAULT)` |
+| `username` | `VARCHAR(50) NOT NULL UNIQUE` | Username/email login |
+| `password` | `VARCHAR(255) NULL` | Hasil `password_hash($pass, PASSWORD_DEFAULT)` (bcrypt) |
 
 ### Tabel 2: `layanan` (Master Tiket & Sewa Tambahan — *Single Source of Truth*)
 | Kolom | Tipe Data | Keterangan |
 | :--- | :--- | :--- |
-| `id_layanan` | `INT AUTO_INCREMENT PRIMARY KEY` | ID unik layanan |
-| `nama_layanan` | `VARCHAR(100) NOT NULL` | Mis: `Tiket Masuk Weekday`, `Sewa Ban Renang` |
-| `kategori` | `ENUM('tiket_weekday','tiket_weekend','tambahan') NOT NULL` | Kunci auto-deteksi tarif harian! |
+| `id` | `INT AUTO_INCREMENT PRIMARY KEY` | ID unik layanan |
+| `nama` | `VARCHAR(100) NOT NULL` | Mis: `Tiket Weekday`, `Ban Pelampung` |
+| `kategori` | `ENUM('tiket_weekend','tiket_weekday','tambahan') NOT NULL` | Kunci auto-deteksi tarif harian! |
 | `harga` | `INT NOT NULL` | Harga dalam Rupiah (bilangan bulat, mis `15000`) |
-| `satuan` | `VARCHAR(30) NOT NULL` | Mis: `orang`, `buah`, `unit` |
-| `status_aktif` | `TINYINT(1) NOT NULL DEFAULT 1` | `1` = tampil di etalase & kasir, `0` = nonaktif (`D1-A`) |
+| `satuan` | `VARCHAR(30) NOT NULL` | Mis: `tiket`, `buah`, `unit` |
+| `is_active` | `TINYINT(1) NOT NULL DEFAULT 1` | `1` = tampil di etalase & kasir, `0` = nonaktif (`D1-A`) |
 
 ### Tabel 3: `transaksi` (Header Pesanan Online & Walk-in)
 | Kolom | Tipe Data | Keterangan |
 | :--- | :--- | :--- |
-| `id_transaksi` | `INT AUTO_INCREMENT PRIMARY KEY` | ID unik transaksi |
-| `kode_tiket` | `VARCHAR(30) NULL UNIQUE` | Format: `TS-YYYYMMDD-XXXX` (terisi saat lunas/walk-in) |
+| `id` | `INT AUTO_INCREMENT PRIMARY KEY` | ID unik transaksi |
+| `kode_tiket` | `VARCHAR(50) NULL UNIQUE` | Format: `TS-YYYYMMDD-XXXX` (terisi saat lunas/walk-in) |
 | `sumber` | `ENUM('online','walkin') NOT NULL` | Asal pesanan |
-| `nama_pengunjung` | `VARCHAR(100) NOT NULL` | Nama pemesan/pengunjung |
-| `no_hp` | `VARCHAR(20) NULL` | No. WhatsApp/HP pengunjung |
+| `nama_pengunjung` | `VARCHAR(100) NULL` | Wajib di online; opsional (`NULL`) di walk-in agar antrean kasir cepat |
+| `no_hp` | `VARCHAR(20) NULL` | No. WhatsApp/HP pengunjung (opsional di walk-in) |
 | `tanggal_kunjungan` | `DATE NOT NULL` | Tanggal berlaku tiket (hanya berlaku 1 hari ini!) |
 | `total_harga` | `INT NOT NULL` | Total akhir hasil penjumlahan seluruh `subtotal` |
-| `status` | `ENUM('menunggu','lunas','sudah_dipakai','batal') NOT NULL DEFAULT 'menunggu'` | Siklus hidup tiket |
+| `status` | `ENUM('menunggu','lunas','terpakai') NOT NULL DEFAULT 'menunggu'` | Siklus hidup tiket |
 | `midtrans_order_id` | `VARCHAR(60) NULL UNIQUE` | ID order untuk API Midtrans (khusus `online`, `NULL` jika `walkin`) |
-| `id_user` | `INT NULL` | **FK** ➔ `users(id_user)` (`NULL` saat baru pesan online; terisi saat kasir Redeem atau input Walk-in) |
+| `id_user` | `INT NULL` | Merujuk ke `users(id)` (`NULL` saat baru pesan online; terisi saat kasir Redeem atau input Walk-in) |
 | `created_at` | `DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP` | Waktu transaksi dibuat |
 
 ### Tabel 4: `detail_transaksi` (Rincian Multi-Item)
 | Kolom | Tipe Data | Keterangan |
 | :--- | :--- | :--- |
-| `id_detail` | `INT AUTO_INCREMENT PRIMARY KEY` | ID unik detail |
-| `id_transaksi` | `INT NOT NULL` | **FK** ➔ `transaksi(id_transaksi)` (`ON DELETE CASCADE`) |
-| `id_layanan` | `INT NOT NULL` | **FK** ➔ `layanan(id_layanan)` (`ON DELETE RESTRICT`) |
+| `id` | `INT AUTO_INCREMENT PRIMARY KEY` | ID unik detail |
+| `id_transaksi` | `INT NOT NULL` | **FK** ➔ `transaksi(id)` (`ON DELETE CASCADE`) |
+| `id_layanan` | `INT NOT NULL` | **FK** ➔ `layanan(id)` (`ON DELETE RESTRICT`) |
 | `qty` | `INT NOT NULL` | Jumlah item (`>= 1`) |
 | `harga_satuan` | `INT NOT NULL` | Salinan harga saat transaksi terjadi (*price snapshot*) |
 | `subtotal` | `INT NOT NULL` | `qty * harga_satuan` |
@@ -164,19 +164,19 @@ Semua anggota **WAJIB** menggunakan persis nama database, nama tabel, nama kolom
 ### Tabel 5: `fasilitas` (CMS Katalog Wahana)
 | Kolom | Tipe Data | Keterangan |
 | :--- | :--- | :--- |
-| `id_fasilitas` | `INT AUTO_INCREMENT PRIMARY KEY` | ID unik fasilitas |
-| `nama_fasilitas` | `VARCHAR(100) NOT NULL` | Judul kartu fasilitas |
-| `deskripsi_singkat` | `VARCHAR(255) NOT NULL` | Teks ringkas pada kartu |
-| `deskripsi_detail` | `TEXT NOT NULL` | Teks untuk tombol `data-info` Detail Fasilitas |
+| `id` | `INT AUTO_INCREMENT PRIMARY KEY` | ID unik fasilitas |
+| `nama` | `VARCHAR(50) NOT NULL` | Judul kartu fasilitas |
+| `deskripsi_singkat` | `VARCHAR(150) NOT NULL` | Teks ringkas pada kartu |
+| `deskripsi_detail` | `VARCHAR(255) NOT NULL` | Teks untuk tombol `data-info` Detail Fasilitas |
 | `gambar` | `VARCHAR(255) NOT NULL` | Path relatif gambar (mis. `assets/images/indoor-pool.jpg` atau `assets/images/fasilitas/xxx.jpg`) |
 
-### Tabel 6: `pengaturan` (CMS Informasi Operasional — 1 Baris Tetap `id_pengaturan = 1`)
+### Tabel 6: `pengaturan` (CMS Informasi Operasional — 1 Baris Tetap `id = 1`)
 | Kolom | Tipe Data | Keterangan |
 | :--- | :--- | :--- |
-| `id_pengaturan` | `INT PRIMARY KEY` | Selalu bernilai `1` |
-| `jam_buka` | `VARCHAR(100) NOT NULL` | Mis: `Setiap Hari, 07.00 - 17.00 WIB` |
-| `alamat` | `TEXT NOT NULL` | Alamat lengkap Tirta Sentul Cilacap |
-| `no_wa` | `VARCHAR(25) NOT NULL` | Format `628xxxxxxxxxx` agar mudah dibuat link `https://wa.me/...` |
+| `id` | `INT PRIMARY KEY` | Selalu bernilai `1` |
+| `jadwal_operasional` | `VARCHAR(150) NOT NULL` | Mis: `Setiap Hari, 07.00 – 17.00 WIB` |
+| `alamat` | `VARCHAR(255) NOT NULL` | Alamat lengkap Tirta Sentul Cilacap |
+| `no_wa` | `VARCHAR(30) NOT NULL` | Format `628xxxxxxxxxx` agar mudah dibuat link `https://wa.me/...` |
 | `link_maps` | `VARCHAR(255) NOT NULL` | URL Google Maps rute lokasi |
 
 ---
@@ -263,9 +263,9 @@ Selalu bungkus data teks dari database saat dicetak ke HTML:
 ```php
 <?php
 // Verifikasi saat login:
-if ($user && password_verify($password_input, $user['password_hash'])) {
+if ($user && password_verify($password_input, $user['password'])) {
     session_regenerate_id(true);
-    $_SESSION['id_user'] = $user['id_user'];
+    $_SESSION['id_user'] = $user['id'];
     // redirect ke dashboard
 }
 
@@ -274,7 +274,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 if (empty($_SESSION['id_user'])) {
-    header("Location: /sentul-uas/admin/login.php"); // sesuaikan nama folder di htdocs
+    header("Location: /admin/login.php"); // sesuaikan jika memakai subfolder, mis: /sentul-uas/admin/login.php
     exit;
 }
 ```

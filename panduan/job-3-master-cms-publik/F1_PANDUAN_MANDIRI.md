@@ -14,16 +14,15 @@
 
 ## TAHAP 0: Persiapan Lokal & Clone Repositori
 
-1. **Nyalakan XAMPP:** Jalankan modul **Apache** dan **MySQL** di XAMPP Control Panel.
-2. **Clone Repositori GitHub** ke `C:\xampp\htdocs\sentul-uas`:
+1. **Nyalakan Web Server Lokal (Laragon / XAMPP):** Jalankan modul **Apache** dan **MySQL**.
+2. **Clone Repositori GitHub** ke folder root web server lokal (mis. folder `www` Laragon atau `htdocs`):
    ```bash
-   cd C:\xampp\htdocs
    git clone https://github.com/nkeman200-netizen/tirta-sentul-uas.git sentul-uas
    cd sentul-uas
    ```
-   *(Jika sebelumnya sudah pernah `git clone` untuk membaca folder `panduan/`, cukup jalankan `cd C:\xampp\htdocs\sentul-uas` lalu `git checkout main` dan `git pull origin main`!)*
+   *(Jika sebelumnya sudah pernah `git clone` untuk membaca folder `panduan/`, cukup masuk ke folder proyek lalu jalankan `git checkout main` dan `git pull origin main`!)*
 3. **Import Database Awal:**
-   - Buka `http://localhost/phpmyadmin`, import `database/db_tirta_sentul.sql`.
+   - Buka phpMyAdmin / Navicat / HeidiSQL, import `database/db_tirta_sentul.sql`.
    - Pastikan 6 tabel terisi lengkap dengan data awal (*seed*).
 4. **Buat Branch Fiturmu:**
    ```bash
@@ -39,9 +38,9 @@
 
 - **Target File:** `includes/header.php`, `includes/footer.php`
 - **Kontrak Wajib:**
-  - Diangkat dari struktur `<header>` dan `<footer>` proyek UTS, lalu menarik data `SELECT * FROM pengaturan WHERE id_pengaturan = 1`.
+  - Diangkat dari struktur `<header>` dan `<footer>` proyek UTS, lalu menarik data `SELECT * FROM pengaturan WHERE id = 1`.
   - Menu navigasi di `includes/header.php`: `index.php` (Beranda), `tentang.php` (Tentang Kami), `fasilitas.php` (Fasilitas), `pesan_tiket.php` (Pesan Tiket), plus tombol kanan CTA (**Pesan Tiket** / **Petunjuk Rute**).
-  - **ATURAN KERAS:** Di `includes/footer.php`, **TIDAK BOLEH ADA tautan "Login Admin/Petugas"** (petugas masuk langsung via URL `/admin/login.php`). Cukup tampilkan Jam Buka, Alamat, No. WhatsApp (`https://wa.me/...`), dan Link Google Maps dari tabel `pengaturan`.
+  - **ATURAN KERAS:** Di `includes/footer.php`, **TIDAK BOLEH ADA tautan "Login Admin/Petugas"** (petugas masuk langsung via URL `/admin/login.php`). Cukup tampilkan Jadwal Operasional (`jadwal_operasional`), Alamat, No. WhatsApp (`https://wa.me/...`), dan Link Google Maps dari tabel `pengaturan`.
 - **Checklist Uji Coba:**
   - [ ] Tidak ada error PHP saat di-`include` dari file root.
 - **Perintah Git:**
@@ -60,7 +59,7 @@
 - **Kontrak Wajib:**
   - Baris pertama WAJIB `require_once '../cek_session.php';` & `require_once '../../config/koneksi.php';`, bungkus dengan `header_admin.php` & `footer_admin.php`.
 - **Alur Logika (Pseudocode PHP):**
-  1. Query `SELECT * FROM layanan ORDER BY kategori, nama_layanan`.
+  1. Query `SELECT * FROM layanan ORDER BY kategori, nama`.
   2. Tampilkan tombol **"+ Tambah Layanan"** (`tambah.php`) dan area pesan flash (`$_GET['pesan']` / `$_GET['error']`).
   3. Tampilkan tabel `.table-admin`: No, Nama Layanan, Kategori (`Tiket Weekday`/`Tiket Weekend`/`Layanan Tambahan`), Harga (`Rp ...`), Satuan, Badge Status (`Aktif` / `Nonaktif`), serta tombol **Edit** & **Hapus** (`onclick="return confirm(...)"` — **Pola G**).
 - **Checklist Uji Coba:**
@@ -82,9 +81,9 @@
   - Wajib `mysqli_prepare()` (**Pola B**).
   - Nilai `<select name="kategori">` hanya boleh: `'tiket_weekday'`, `'tiket_weekend'`, `'tambahan'`.
 - **Alur Logika (Pseudocode PHP + JS):**
-  1. Form `POST`: `nama_layanan`, `kategori`, `harga` (`type="number" min="1000"`), `satuan`.
+  1. Form `POST`: `nama`, `kategori`, `harga` (`type="number" min="1000"`), `satuan`.
   2. Validasi JS sederhana (tolak bila nama kosong atau harga <= 0).
-  3. Saat POST diterima: validasi ulang di PHP, lalu `INSERT INTO layanan (nama_layanan, kategori, harga, satuan, status_aktif) VALUES (?, ?, ?, ?, 1)`.
+  3. Saat POST diterima: validasi ulang di PHP, lalu `INSERT INTO layanan (nama, kategori, harga, satuan, is_active) VALUES (?, ?, ?, ?, 1)`.
   4. Redirect ke `index.php?pesan=ditambah` + `exit;`.
 - **Checklist Uji Coba:**
   - [ ] Tambah 1 layanan baru (mis. "Sewa Kacamata Renang" Rp 15.000) ➔ tersimpan di DB & muncul di daftar.
@@ -101,11 +100,11 @@
 <summary><strong>Commit #4 — Form & Proses Edit Layanan + Status Aktif/Nonaktif (admin/layanan/edit.php)</strong></summary>
 
 - **Target File:** `admin/layanan/edit.php`
-- **Kontrak Wajib:** Sediakan pilihan ubah **`status_aktif`** (`1 = Aktif`, `0 = Nonaktif`) untuk aturan `D1-A`.
+- **Kontrak Wajib:** Sediakan pilihan ubah **`is_active`** (`1 = Aktif`, `0 = Nonaktif`) untuk aturan `D1-A`.
 - **Alur Logika (Pseudocode PHP):**
-  1. Ambil `$id = (int) ($_GET['id'] ?? 0);` lalu `SELECT * FROM layanan WHERE id_layanan = ?`. Jika tidak ada, redirect ke `index.php`.
+  1. Ambil `$id = (int) ($_GET['id'] ?? 0);` lalu `SELECT * FROM layanan WHERE id = ?`. Jika tidak ada, redirect ke `index.php`.
   2. Isi nilai form dari data lama (`htmlspecialchars(...)` & atribut `selected`).
-  3. Saat POST: validasi input, jalankan `UPDATE layanan SET nama_layanan = ?, kategori = ?, harga = ?, satuan = ?, status_aktif = ? WHERE id_layanan = ?`.
+  3. Saat POST: validasi input, jalankan `UPDATE layanan SET nama = ?, kategori = ?, harga = ?, satuan = ?, is_active = ? WHERE id = ?`.
   4. Redirect ke `index.php?pesan=diubah` + `exit;`.
 - **Checklist Uji Coba:**
   - [ ] Ubah status 1 layanan jadi **Nonaktif** ➔ badge berubah dan hilang dari form pemesanan!
@@ -114,7 +113,7 @@
   git add admin/layanan/edit.php
   git commit -m "feat(layanan): buat form edit layanan beserta pengubah status aktif nonaktif"
   ```
-- **Cek Pemahaman:** *Kenapa kita menyediakan opsi `Nonaktif` (`status_aktif = 0`) padahal sudah ada tombol Hapus?*
+- **Cek Pemahaman:** *Kenapa kita menyediakan opsi `Nonaktif` (`is_active = 0`) padahal sudah ada tombol Hapus?*
 
 </details>
 
@@ -128,7 +127,7 @@
   2. Ambil `$id = (int) ($_GET['id'] ?? 0);`.
   3. Jalankan `SELECT COUNT(*) AS total FROM detail_transaksi WHERE id_layanan = ?`.
   4. Jika `$total > 0`: **JANGAN `DELETE`** ➔ redirect ke `index.php?error=dipakai` (tampilkan pesan ramah menyarankan klik **Edit** lalu ubah status ke **Nonaktif**).
-  5. Jika `$total === 0`: jalankan `DELETE FROM layanan WHERE id_layanan = ?` ➔ redirect ke `index.php?pesan=dihapus`.
+  5. Jika `$total === 0`: jalankan `DELETE FROM layanan WHERE id = ?` ➔ redirect ke `index.php?pesan=dihapus`.
 - **Checklist Uji Coba:**
   - [ ] Hapus layanan baru yang belum ditransaksikan ➔ berhasil terhapus.
   - [ ] Hapus layanan yang sudah ada di `detail_transaksi` ➔ tidak error SQL, muncul peringatan ramah menyarankan **Nonaktifkan**!
@@ -151,7 +150,7 @@
 - **Target File:** `admin/fasilitas/index.php`, `admin/assets/job3.css`
 - **Kontrak Wajib:** Wajib `require_once '../cek_session.php';` & `require_once '../../config/koneksi.php';`. Tambahkan gaya `.thumb-fasilitas` (ukuran rapi & `object-fit: cover`) di `admin/assets/job3.css`.
 - **Alur Logika (Pseudocode PHP):**
-  1. Query `SELECT * FROM fasilitas ORDER BY id_fasilitas DESC`.
+  1. Query `SELECT * FROM fasilitas ORDER BY id DESC`.
   2. Tampilkan tabel `.table-admin`: No, Thumbnail Foto (`<img src="../../<?= htmlspecialchars($row['gambar']); ?>" class="thumb-fasilitas">`), Nama Fasilitas, Deskripsi Singkat, tombol **Edit** & **Hapus** (`confirm()` JS).
 - **Checklist Uji Coba:**
   - [ ] 4 data fasilitas awal dari proyek UTS tampil lengkap dengan thumbnail fotonya (tidak gambar pecah).
@@ -173,7 +172,7 @@
   - Validasi ekstensi (`jpg`, `jpeg`, `png`, `webp`) & ukuran maks `2 MB` (**Pola E**).
   - Simpan file ke `../../assets/images/fasilitas/` dengan nama unik, lalu simpan `"assets/images/fasilitas/" . $nama_file_baru` ke kolom `gambar`.
 - **Alur Logika (Pseudocode PHP):**
-  1. Form: `nama_fasilitas`, `deskripsi_singkat`, `deskripsi_detail` (`textarea`), `foto` (`<input type="file" accept="image/*" required>`).
+  1. Form: `nama`, `deskripsi_singkat`, `deskripsi_detail` (`textarea`), `foto` (`<input type="file" accept="image/*" required>`).
   2. Saat POST: validasi teks tidak kosong, cek `$_FILES['foto']['error'] === 0`, validasi ekstensi & ukuran, pindahkan dengan `move_uploaded_file()`, lalu `INSERT INTO fasilitas` memakai `mysqli_prepare()`.
   3. Redirect ke `index.php?pesan=ditambah`.
 - **Checklist Uji Coba:**
@@ -197,7 +196,7 @@
   - Hapus file lama dengan `unlink()` **HANYA** jika path-nya berada di dalam `assets/images/fasilitas/` (jangan hapus gambar bawaan UTS di `assets/images/`!).
 - **Alur Logika (Pseudocode PHP):**
   1. Di `edit.php`: tampilkan pratinjau foto sekarang + input file opsional. Saat POST, proses upload hanya jika ada file baru; jalankan `UPDATE fasilitas`.
-  2. Di `hapus.php`: `SELECT gambar` dulu, hapus file fisik jika di folder `assets/images/fasilitas/` & `file_exists()`, lalu `DELETE FROM fasilitas WHERE id_fasilitas = ?`.
+  2. Di `hapus.php`: `SELECT gambar` dulu, hapus file fisik jika di folder `assets/images/fasilitas/` & `file_exists()`, lalu `DELETE FROM fasilitas WHERE id = ?`.
 - **Checklist Uji Coba:**
   - [ ] Edit judul fasilitas **tanpa pilih foto** ➔ judul berubah, foto lama tetap utuh!
   - [ ] Hapus fasilitas uji coba dari Commit #7 ➔ baris hilang dari DB & file fotonya bersih dari folder `fasilitas/`.
@@ -214,19 +213,19 @@
 <summary><strong>Commit #9 — CMS Pengaturan Situs 1 Halaman (admin/pengaturan.php)</strong></summary>
 
 - **Target File:** `admin/pengaturan.php`, `admin/assets/job3.css`
-- **Kontrak Wajib:** Hanya 1 halaman form `UPDATE` untuk baris tunggal `id_pengaturan = 1` (tanpa tambah/hapus).
+- **Kontrak Wajib:** Hanya 1 halaman form `UPDATE` untuk baris tunggal `id = 1` (tanpa tambah/hapus).
 - **Alur Logika (Pseudocode PHP):**
   1. Baris pertama `require_once 'cek_session.php';` & `require_once '../config/koneksi.php';`.
-  2. Jika POST: ambil `jam_buka`, `alamat`, `no_wa`, `link_maps`, validasi tidak kosong, jalankan `UPDATE pengaturan SET jam_buka = ?, alamat = ?, no_wa = ?, link_maps = ? WHERE id_pengaturan = 1`.
-  3. Query `SELECT * FROM pengaturan WHERE id_pengaturan = 1` untuk mengisi kotak form + tampilkan notifikasi sukses setelah simpan.
+  2. Jika POST: ambil `jadwal_operasional`, `alamat`, `no_wa`, `link_maps`, validasi tidak kosong, jalankan `UPDATE pengaturan SET jadwal_operasional = ?, alamat = ?, no_wa = ?, link_maps = ? WHERE id = 1`.
+  3. Query `SELECT * FROM pengaturan WHERE id = 1` untuk mengisi kotak form + tampilkan notifikasi sukses setelah simpan.
 - **Checklist Uji Coba:**
-  - [ ] Ubah jam buka ➔ simpan ➔ refresh halaman ➔ data baru tersimpan dan langsung terlihat di footer publik!
+  - [ ] Ubah jadwal operasional ➔ simpan ➔ refresh halaman ➔ data baru tersimpan dan langsung terlihat di footer publik!
 - **Perintah Git:**
   ```bash
   git add admin/pengaturan.php admin/assets/job3.css
-  git commit -m "feat(cms): buat halaman pengaturan situs untuk jam buka, alamat, wa, dan maps"
+  git commit -m "feat(cms): buat halaman pengaturan situs untuk jadwal operasional, alamat, wa, dan maps"
   ```
-- **Cek Pemahaman:** *Mengapa tabel `pengaturan` cukup 1 baris tetap (`id_pengaturan = 1`) dan tidak dibuatkan tombol Tambah/Hapus?*
+- **Cek Pemahaman:** *Mengapa tabel `pengaturan` cukup 1 baris tetap (`id = 1`) dan tidak dibuatkan tombol Tambah/Hapus?*
 
 </details>
 
@@ -240,7 +239,7 @@
 - **Target File:** `index.php`
 - **Kontrak Wajib:**
   - Diangkat dari `index.html` UTS, mengganti `<header>` & `<footer>` statis dengan `include 'includes/header.php';` & `footer.php`.
-  - Tarik cuplikan HTM Weekday & Weekend otomatis dari `layanan` (`WHERE status_aktif = 1`), jam buka & link Maps dari `pengaturan`, dan arahkan tombol CTA utama ke `pesan_tiket.php`!
+  - Tarik cuplikan HTM Weekday & Weekend otomatis dari `layanan` (`WHERE is_active = 1`), jadwal operasional & link Maps dari `pengaturan`, dan arahkan tombol CTA utama ke `pesan_tiket.php`!
 - **Checklist Uji Coba:**
   - [ ] Ubah harga Weekday di `admin/layanan/` lalu buka `index.php` ➔ harga di Beranda otomatis ikut berubah!
 - **Perintah Git:**
@@ -276,8 +275,8 @@
 - **Target File:** `fasilitas.php`
 - **Kontrak Wajib:**
   - Diangkat dari `fasilitas.html` UTS memakai `includes/header.php` & `footer.php`.
-  - **Katalog Wahana:** Loop `SELECT * FROM fasilitas` menggunakan struktur `.facility-card` UTS (`src`, judul, deskripsi singkat, dan atribut `data-info="<?= htmlspecialchars($f['deskripsi_detail']) ?>"` agar tombol *Detail Fasilitas* di `script.js` tetap jalan!).
-  - **Daftar Harga Lengkap (`5A-1`):** Loop `SELECT * FROM layanan WHERE status_aktif = 1` sehingga HTM Weekday, Weekend, dan layanan sewa tambahan 100% sinkron dengan database, dilengkapi tombol **"Pesan Tiket Sekarang"** ke `pesan_tiket.php`.
+  - **Katalog Wahana:** Loop `SELECT * FROM fasilitas` menggunakan struktur `.facility-card` UTS (`src`, `alt` & `<h3>` dari `nama`, `deskripsi_singkat`, dan atribut `data-info="<?= htmlspecialchars($f['deskripsi_detail']) ?>"` agar tombol *Detail Fasilitas* di `script.js` tetap jalan!).
+  - **Daftar Harga Lengkap (`5A-1`):** Loop `SELECT * FROM layanan WHERE is_active = 1` sehingga HTM Weekday, Weekend, dan layanan sewa tambahan 100% sinkron dengan database, dilengkapi tombol **"Pesan Tiket Sekarang"** ke `pesan_tiket.php`.
 - **Checklist Uji Coba:**
   - [ ] Tambah 1 fasilitas di admin ➔ langsung muncul sebagai kartu baru di `fasilitas.php`!
   - [ ] Nonaktifkan 1 layanan di admin ➔ langsung hilang dari daftar harga `fasilitas.php`!

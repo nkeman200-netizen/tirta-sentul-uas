@@ -14,16 +14,15 @@
 
 ## TAHAP 0: Persiapan Lokal & Clone Repositori
 
-1. **Nyalakan XAMPP:** Jalankan modul **Apache** dan **MySQL** di XAMPP Control Panel.
-2. **Clone Repositori GitHub** ke `C:\xampp\htdocs\sentul-uas`:
+1. **Nyalakan Web Server Lokal (Laragon / XAMPP):** Jalankan modul **Apache** dan **MySQL**.
+2. **Clone Repositori GitHub** ke folder root web server lokal (mis. folder `www` Laragon atau `htdocs`):
    ```bash
-   cd C:\xampp\htdocs
    git clone https://github.com/nkeman200-netizen/tirta-sentul-uas.git sentul-uas
    cd sentul-uas
    ```
-   *(Jika sebelumnya sudah pernah `git clone` untuk membaca folder `panduan/`, cukup jalankan `cd C:\xampp\htdocs\sentul-uas` lalu `git checkout main` dan `git pull origin main`!)*
+   *(Jika sebelumnya sudah pernah `git clone` untuk membaca folder `panduan/`, cukup masuk ke folder proyek lalu jalankan `git checkout main` dan `git pull origin main`!)*
 3. **Import Database Awal:**
-   - Buka `http://localhost/phpmyadmin`, klik **Import**, pilih `database/db_tirta_sentul.sql` ➔ klik **Go**.
+   - Buka phpMyAdmin / Navicat / HeidiSQL, klik **Import**, pilih `database/db_tirta_sentul.sql` ➔ jalankan.
    - Pastikan 6 tabel terisi lengkap dengan data awal (*seed*).
 4. **Buat Branch Pertama (Autentikasi & Session):**
    ```bash
@@ -47,7 +46,7 @@
   2. Di `admin/login.php`, buat `<form method="POST" id="form-login">` dengan input `username`, `password`, tombol **Masuk**, dan area pesan error/logout.
   3. Tambahkan validasi JavaScript sederhana pada event `submit` agar menolak kirim form bila `username` atau `password` masih kosong.
 - **Checklist Uji Coba:**
-  - [ ] Buka `http://localhost/sentul-uas/admin/login.php` ➔ kotak login tampil rapi di tengah layar.
+  - [ ] Buka `admin/login.php` di browser lokal (mis. `http://uas.test/admin/login.php` atau `http://localhost/sentul-uas/admin/login.php`) ➔ kotak login tampil rapi di tengah layar.
   - [ ] Klik **Masuk** saat kosong ➔ muncul peringatan JS dan form tidak reload.
 - **Perintah Git:**
   ```bash
@@ -67,9 +66,9 @@
   - Setelah berhasil, wajib set 3 variabel session sesuai Blueprint: `$_SESSION['id_user']`, `$_SESSION['nama_lengkap']`, dan `$_SESSION['username']`.
 - **Alur Logika (Pseudocode PHP):**
   1. Jalankan `session_start();`. Jika `$_SESSION['id_user']` sudah ada, langsung redirect ke `dashboard.php`.
-  2. Saat `POST`: ambil `username` (`trim`) dan `password`, lalu `SELECT id_user, nama_lengkap, username, password_hash FROM users WHERE username = ?`.
-  3. Jika baris ketemu **DAN** `password_verify($password, $user['password_hash'])`:
-     - Jalankan `session_regenerate_id(true);`, simpan 3 variabel `$_SESSION`, lalu `header("Location: dashboard.php"); exit;`.
+  2. Saat `POST`: ambil `username` (`trim`) dan `password`, lalu `SELECT id, nama_lengkap, username, password FROM users WHERE username = ?`.
+  3. Jika baris ketemu **DAN** `password_verify($password, $user['password'])`:
+     - Jalankan `session_regenerate_id(true);`, simpan 3 variabel `$_SESSION` (`$_SESSION['id_user'] = $user['id']`, `nama_lengkap`, `username`), lalu `header("Location: dashboard.php"); exit;`.
   4. Jika gagal: tampilkan pesan generik *"Username atau password salah!"*.
 - **Checklist Uji Coba:**
   - [ ] Password salah ➔ muncul pesan error, tidak bisa masuk.
@@ -91,10 +90,10 @@
   - Ganti placeholder `admin/cek_session.php` dengan kode pelindung sungguhan (**Pola D**).
   - Wajib menghentikan eksekusi dengan `exit;` setelah `header("Location: ...")`!
 - **Alur Logika (Pseudocode PHP):**
-  1. Di `cek_session.php`: cek `session_status() === PHP_SESSION_NONE` ➔ `session_start()`. Jika `empty($_SESSION['id_user'])`, redirect ke `/sentul-uas/admin/login.php` lalu `exit;`.
+  1. Di `cek_session.php`: cek `session_status() === PHP_SESSION_NONE` ➔ `session_start()`. Jika `empty($_SESSION['id_user'])`, redirect ke `/admin/login.php` (atau `/sentul-uas/admin/login.php` jika memakai subfolder) lalu `exit;`.
   2. Di `logout.php`: `session_start(); $_SESSION = []; session_destroy();`, lalu redirect ke `login.php?pesan=logout` dan `exit;`.
 - **Checklist Uji Coba:**
-  - [ ] Buka jendela *Incognito* (belum login), akses langsung `http://localhost/sentul-uas/admin/cek_session.php` ➔ otomatis terpental ke `admin/login.php`!
+  - [ ] Buka jendela *Incognito* (belum login), akses langsung `admin/cek_session.php` di browser ➔ otomatis terpental ke `admin/login.php`!
   - [ ] Login lalu klik Logout ➔ session bersih, tekan Back & refresh ➔ tetap terpental ke `login.php`.
 - **Perintah Git & PR #1 (Aktifkan Proteksi Session untuk Semua Anggota!):**
   ```bash
@@ -126,10 +125,10 @@ git checkout -b feat/job2-dashboard-riwayat
 - **Alur Logika (Pseudocode PHP + CSS):**
   1. Ambil `$hari_ini = date('Y-m-d');`.
   2. Jalankan 4 query statistik hari ini:
-     - Total transaksi valid hari ini (`COUNT(*)` di mana `tanggal_kunjungan = ?` & `status IN ('lunas','sudah_dipakai')`).
+     - Total transaksi valid hari ini (`COUNT(*)` di mana `tanggal_kunjungan = ?` & `status IN ('lunas','terpakai')`).
      - Tiket online belum diredeem hari ini (`status = 'lunas' AND tanggal_kunjungan = ?`).
-     - Tiket sudah dipakai/masuk hari ini (`status = 'sudah_dipakai' AND tanggal_kunjungan = ?`).
-     - Total pendapatan hari ini (`COALESCE(SUM(total_harga), 0)` di mana `status IN ('lunas','sudah_dipakai') AND DATE(created_at) = ?`).
+     - Tiket sudah dipakai/masuk hari ini (`status = 'terpakai' AND tanggal_kunjungan = ?`).
+     - Total pendapatan hari ini (`COALESCE(SUM(total_harga), 0)` di mana `status IN ('lunas','terpakai') AND DATE(created_at) = ?`).
   3. Tambahkan layout `.stat-grid` (CSS Grid 4 kolom responsif) di `admin/assets/job2.css` dan cetak keempat kartu statistik.
 - **Checklist Uji Coba:**
   - [ ] Akses `admin/dashboard.php` tanpa login ➔ terpental ke `login.php`.
@@ -149,7 +148,7 @@ git checkout -b feat/job2-dashboard-riwayat
 - **Target File:** `admin/dashboard.php`
 - **Alur Logika (Pseudocode PHP):**
   1. Tambahkan 2 tombol pintas cepat di bawah kartu statistik: **Verifikasi Kode Tiket** (`verifikasi.php`) dan **+ Transaksi Walk-in Baru** (`transaksi/tambah.php`).
-  2. Query 5 transaksi terbaru: `SELECT t.*, u.nama_lengkap AS nama_petugas FROM transaksi t LEFT JOIN users u ON t.id_user = u.id_user ORDER BY t.created_at DESC LIMIT 5`.
+  2. Query 5 transaksi terbaru: `SELECT t.*, u.nama_lengkap AS nama_petugas FROM transaksi t LEFT JOIN users u ON t.id_user = u.id ORDER BY t.created_at DESC LIMIT 5`.
   3. Tampilkan dalam tabel `.table-admin` lengkap dengan link **Detail** ke `transaksi/detail.php?id=...`.
 - **Checklist Uji Coba:**
   - [ ] Tabel 5 transaksi terbaru tampil rapi (atau tampil teks *"Belum ada transaksi"* bila tabel masih kosong).
@@ -170,8 +169,8 @@ git checkout -b feat/job2-dashboard-riwayat
   - Baris pertama `require_once '../cek_session.php';` & `require_once '../../config/koneksi.php';`.
   - Wajib pakai **`LEFT JOIN users`** (bukan `INNER JOIN`!) agar transaksi online yang `id_user`-nya masih `NULL` tetap tampil!
 - **Alur Logika (Pseudocode SQL & PHP):**
-  1. Query: `SELECT t.*, u.nama_lengkap AS nama_petugas FROM transaksi t LEFT JOIN users u ON t.id_user = u.id_user ORDER BY t.created_at DESC`.
-  2. Tampilkan kolom: No, Kode Tiket, Sumber (`Online`/`Walk-in`), Nama Pengunjung, Tgl Kunjungan, Total Harga, Status (terapkan deteksi **Kadaluarsa** bila `status === 'lunas' && tanggal_kunjungan < date('Y-m-d')`), Petugas (`nama_petugas ?? 'Online / Belum Redeem'`), dan tombol **Detail & Struk** (`detail.php?id=...`).
+  1. Query: `SELECT t.*, u.nama_lengkap AS nama_petugas FROM transaksi t LEFT JOIN users u ON t.id_user = u.id ORDER BY t.created_at DESC`.
+  2. Tampilkan kolom: No, Kode Tiket, Sumber (`Online`/`Walk-in`), Nama Pengunjung (`htmlspecialchars($row['nama_pengunjung'] ?? 'Pengunjung Walk-in')`), Tgl Kunjungan, Total Harga, Status (terapkan deteksi **Kadaluarsa** bila `status === 'lunas' && tanggal_kunjungan < date('Y-m-d')`), Petugas (`htmlspecialchars($row['nama_petugas'] ?? 'Online / Belum Redeem')`), dan tombol **Detail & Struk** (`detail.php?id=...`).
 - **Checklist Uji Coba:**
   - [ ] Masukkan 1 contoh baris transaksi online (`id_user = NULL`) & 1 walk-in di phpMyAdmin (atau dari modul Job 1) ➔ keduanya tampil lengkap tanpa ada yang hilang!
 - **Perintah Git:**
@@ -212,7 +211,7 @@ git checkout -b feat/job2-dashboard-riwayat
   2. Gabungkan filter secara dinamis memakai `WHERE 1=1`:
      - Jika `cari` diisi ➔ tambah `AND (t.nama_pengunjung LIKE ? OR t.kode_tiket LIKE ?)`.
      - Jika `tgl_awal` & `tgl_akhir` diisi ➔ tambah `AND t.tanggal_kunjungan BETWEEN ? AND ?`.
-  3. Saat meloop baris hasil query, jumlahkan `total_harga` khusus untuk baris yang statusnya `'lunas'` atau `'sudah_dipakai'` menjadi `$total_pemasukan`, lalu tampilkan dalam kotak ringkasan rapi (tambahkan style ringkasan di `job2.css`).
+  3. Saat meloop baris hasil query, jumlahkan `total_harga` khusus untuk baris yang statusnya `'lunas'` atau `'terpakai'` menjadi `$total_pemasukan`, lalu tampilkan dalam kotak ringkasan rapi (tambahkan style ringkasan di `job2.css`).
 - **Checklist Uji Coba:**
   - [ ] Pilih rentang tanggal tertentu ➔ tabel & kotak **Total Pemasukan Terfilter** langsung menyesuaikan secara akurat!
 - **Perintah Git:**
@@ -220,7 +219,7 @@ git checkout -b feat/job2-dashboard-riwayat
   git add admin/transaksi/index.php admin/assets/job2.css
   git commit -m "feat(riwayat): tambah filter rentang tanggal between dan total pemasukan terfilter"
   ```
-- **Cek Pemahaman:** *Mengapa baris berstatus `'menunggu'` dan `'batal'` tidak ikut dijumlahkan ke dalam Total Pemasukan?*
+- **Cek Pemahaman:** *Mengapa baris berstatus `'menunggu'` tidak ikut dijumlahkan ke dalam Total Pemasukan?*
 
 </details>
 
@@ -233,9 +232,9 @@ git checkout -b feat/job2-dashboard-riwayat
   - Menampilkan detail lengkap memakai **`JOIN`** (`transaksi`, `detail_transaksi`, `layanan`, & `LEFT JOIN users`).
 - **Alur Logika (Pseudocode PHP):**
   1. Ambil `$id = (int) ($_GET['id'] ?? 0);`.
-  2. Query 1 (Header): `SELECT t.*, u.nama_lengkap AS nama_petugas FROM transaksi t LEFT JOIN users u ON t.id_user = u.id_user WHERE t.id_transaksi = ?`. Jika tidak ada, tampilkan pesan *"Transaksi tidak ditemukan"*.
-  3. Query 2 (Rincian Item): `SELECT d.*, l.nama_layanan, l.satuan FROM detail_transaksi d INNER JOIN layanan l ON d.id_layanan = l.id_layanan WHERE d.id_transaksi = ?`.
-  4. Tampilkan kartu detail lengkap: Kode Tiket, Sumber, Nama Pengunjung, No. HP, Tanggal Kunjungan, Status, Petugas, tabel rincian (`Nama Layanan`, `Harga Satuan` dari `d.harga_satuan`, `Qty`, `Subtotal`), serta **Grand Total**.
+  2. Query 1 (Header): `SELECT t.*, u.nama_lengkap AS nama_petugas FROM transaksi t LEFT JOIN users u ON t.id_user = u.id WHERE t.id = ?`. Jika tidak ada, tampilkan pesan *"Transaksi tidak ditemukan"*.
+  3. Query 2 (Rincian Item): `SELECT d.*, l.nama, l.satuan FROM detail_transaksi d INNER JOIN layanan l ON d.id_layanan = l.id WHERE d.id_transaksi = ?`.
+  4. Tampilkan kartu detail lengkap: Kode Tiket, Sumber, Nama Pengunjung (`?? 'Pengunjung Walk-in'`), No. HP (`?? '-'`), Tanggal Kunjungan, Status, Petugas, tabel rincian (`Nama Layanan`, `Harga Satuan` dari `d.harga_satuan`, `Qty`, `Subtotal`), serta **Grand Total**.
 - **Checklist Uji Coba:**
   - [ ] Klik tombol **Detail & Struk** dari Riwayat ➔ seluruh item tampil akurat sesuai isi `detail_transaksi`!
 - **Perintah Git:**

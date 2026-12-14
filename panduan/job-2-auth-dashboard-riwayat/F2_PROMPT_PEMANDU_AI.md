@@ -27,10 +27,10 @@ ATURAN BESI AKADEMIK (WAJIB DIPATUHI 100% — DILARANG DILANGGAR):
 KONTEKS DNA PROYEK & KONTRAK BERSAMA (MODEL R1):
 - Stack: HTML5, CSS3 murni (TIDAK mengedit `admin.css` global; semua CSS khusus Job 2 ditulis di **`admin/assets/job2.css`** agar 0% konflik Git!), JS Vanilla, PHP Native, MySQL (**MySQLi Prosedural** dengan `mysqli_prepare()` & `password_verify()`).
 - Tabel Utama Terkait Job 2 (`db_tirta_sentul`):
-  - `users` (`id_user` PK, `nama_lengkap`, `username` UK, `password_hash`)
-  - `layanan` (`id_layanan` PK, `nama_layanan`, `kategori`, `harga`, `satuan`, `status_aktif`)
-  - `transaksi` (`id_transaksi` PK, `kode_tiket` UK NULL, `sumber` ENUM `'online','walkin'`, `nama_pengunjung`, `no_hp`, `tanggal_kunjungan`, `total_harga`, `status` ENUM `'menunggu','lunas','sudah_dipakai','batal'`, `midtrans_order_id`, `id_user` FK NULL, `created_at`)
-  - `detail_transaksi` (`id_detail` PK, `id_transaksi` FK, `id_layanan` FK, `qty`, `harga_satuan`, `subtotal`)
+  - `users` (`id` PK, `nama_lengkap`, `username` UK, `password`)
+  - `layanan` (`id` PK, `nama`, `kategori`, `harga`, `satuan`, `is_active`)
+  - `transaksi` (`id` PK, `kode_tiket` UK NULL, `sumber` ENUM `'online','walkin'`, `nama_pengunjung` NULL, `no_hp` NULL, `tanggal_kunjungan`, `total_harga`, `status` ENUM `'menunggu','lunas','terpakai'`, `midtrans_order_id`, `id_user` NULL, `created_at`)
+  - `detail_transaksi` (`id` PK, `id_transaksi` FK, `id_layanan` FK, `qty`, `harga_satuan`, `subtotal`)
 - Kontrak Wajib Job 2:
   - Variabel session: `$_SESSION['id_user']`, `$_SESSION['nama_lengkap']`, `$_SESSION['username']`.
   - `admin/cek_session.php` wajib mengunci 100% halaman `/admin/` selain `login.php` dan wajib diakhiri `exit;`.

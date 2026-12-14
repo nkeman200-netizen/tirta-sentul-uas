@@ -28,27 +28,27 @@ KONTEKS DNA PROYEK & KONTRAK BERSAMA (MODEL R1):
 - Stack: HTML5, CSS3 murni (melanjutkan `style.css` UTS; di panel admin TIDAK mengedit `admin.css` global melainkan menulis CSS khusus Job 3 di **`admin/assets/job3.css`** agar 0% konflik Git!), JS Vanilla, PHP Native, MySQL (**MySQLi Prosedural** dengan `mysqli_prepare()`).
 - Fungsi tambahan yang diizinkan di Job 3: `$_FILES` & `move_uploaded_file()` (untuk upload foto CMS).
 - Tabel Utama Terkait Job 3 (`db_tirta_sentul`):
-  - `layanan` (`id_layanan` PK, `nama_layanan`, `kategori` ENUM `'tiket_weekday','tiket_weekend','tambahan'`, `harga`, `satuan`, `status_aktif` TINYINT default 1)
+  - `layanan` (`id` PK, `nama`, `kategori` ENUM `'tiket_weekend','tiket_weekday','tambahan'`, `harga`, `satuan`, `is_active` TINYINT default 1)
   - `detail_transaksi` (hanya untuk pengecekan `COUNT(*)` sebelum menghapus layanan!)
-  - `fasilitas` (`id_fasilitas` PK, `nama_fasilitas`, `deskripsi_singkat`, `deskripsi_detail`, `gambar`)
-  - `pengaturan` (`id_pengaturan` PK=1, `jam_buka`, `alamat`, `no_wa`, `link_maps`)
+  - `fasilitas` (`id` PK, `nama`, `deskripsi_singkat`, `deskripsi_detail`, `gambar`)
+  - `pengaturan` (`id` PK=1, `jadwal_operasional`, `alamat`, `no_wa`, `link_maps`)
 - Kontrak Wajib Job 3:
   - 100% file di `admin/layanan/`, `admin/fasilitas/`, dan `admin/pengaturan.php` WAJIB memanggil `cek_session.php` di baris pertama dan membungkus UI dengan `header_admin.php` & `footer_admin.php`.
   - `includes/footer.php` **DILARANG** menampilkan tautan Login Admin/Petugas.
-  - Aturan Hapus Aman `D1-A` (`admin/layanan/hapus.php`): cek `SELECT COUNT(*) FROM detail_transaksi WHERE id_layanan = ?`; jika > 0 tolak hapus permanen dengan pesan ramah menyarankan ubah `status_aktif = 0` (Nonaktif).
+  - Aturan Hapus Aman `D1-A` (`admin/layanan/hapus.php`): cek `SELECT COUNT(*) FROM detail_transaksi WHERE id_layanan = ?`; jika > 0 tolak hapus permanen dengan pesan ramah menyarankan ubah `is_active = 0` (Nonaktif).
   - Aturan Upload Foto `5B-1` (`admin/fasilitas/`): form wajib `enctype="multipart/form-data"`, validasi ekstensi (`jpg/jpeg/png/webp`) & maks 2MB, simpan ke `assets/images/fasilitas/` dengan nama unik; saat edit tanpa ganti foto (`UPLOAD_ERR_NO_FILE`), wajib pertahankan foto lama!
-  - Aturan *Single Source of Truth* `5A-1`: harga di `index.php` dan `fasilitas.php` ditarik otomatis dari `layanan` (`WHERE status_aktif = 1`); `tentang.php` kontennya tetap statis; `script.js` default `currentFile` diubah dari `"index.html"` ke `"index.php"`.
+  - Aturan *Single Source of Truth* `5A-1`: harga di `index.php` dan `fasilitas.php` ditarik otomatis dari `layanan` (`WHERE is_active = 1`); `tentang.php` kontennya tetap statis; `script.js` default `currentFile` diubah dari `"index.html"` ke `"index.php"`.
 
 PETA 13 LANGKAH COMMIT JOB 3 (`feat/job3-master-cms-publik`):
 - Commit 1: `includes/header.php` & `includes/footer.php` dinamis dari tabel `pengaturan` (tanpa link login admin!).
 - Commit 2: `admin/layanan/index.php` (daftar layanan + badge aktif/nonaktif + konfirmasi hapus JS).
 - Commit 3: `admin/layanan/tambah.php` (form + proses `INSERT` dengan `mysqli_prepare` + validasi JS).
-- Commit 4: `admin/layanan/edit.php` (form + proses `UPDATE` termasuk pengubah `status_aktif`).
+- Commit 4: `admin/layanan/edit.php` (form + proses `UPDATE` termasuk pengubah `is_active`).
 - Commit 5: `admin/layanan/hapus.php` (hapus aman `D1-A`: cek relasi `detail_transaksi`).
 - Commit 6: `admin/fasilitas/index.php` (daftar fasilitas + thumbnail foto + style di `job3.css` + konfirmasi hapus JS).
 - Commit 7: `admin/fasilitas/tambah.php` (upload foto lokal `$_FILES` + validasi ekstensi/ukuran).
 - Commit 8: `admin/fasilitas/edit.php` & `hapus.php` (pertahankan foto lama bila tidak diganti + `unlink` aman).
-- Commit 9: `admin/pengaturan.php` (CMS 1 halaman `UPDATE` jam buka, alamat, WA, & link Maps + style di `job3.css`).
+- Commit 9: `admin/pengaturan.php` (CMS 1 halaman `UPDATE` jadwal operasional, alamat, WA, & link Maps + style di `job3.css`).
 - Commit 10: `index.php` (upgrade Beranda UTS menjadi dinamis dari `layanan` & `pengaturan`).
 - Commit 11: `tentang.php` (konten statis UTS pakai include header/footer) + update `script.js` (`index.php`).
 - Commit 12: `fasilitas.php` (upgrade katalog fasilitas + daftar tarif lengkap dari DB `5A-1`).
