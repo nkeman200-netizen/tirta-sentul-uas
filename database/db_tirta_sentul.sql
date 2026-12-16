@@ -18,31 +18,37 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- ----------------------------
--- Table structure for detail_transaksi
+-- Drop tables (child to parent order for FK safety)
 -- ----------------------------
 DROP TABLE IF EXISTS `detail_transaksi`;
-CREATE TABLE `detail_transaksi`  (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `id_transaksi` int NOT NULL,
-  `id_layanan` int NOT NULL,
-  `qty` int NOT NULL,
-  `harga_satuan` int NOT NULL,
-  `subtotal` int NOT NULL,
-  PRIMARY KEY (`id`) USING BTREE,
-  INDEX `id_transaksi`(`id_transaksi` ASC) USING BTREE,
-  INDEX `id_layanan`(`id_layanan` ASC) USING BTREE,
-  CONSTRAINT `detail_transaksi_ibfk_1` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
-  CONSTRAINT `detail_transaksi_ibfk_2` FOREIGN KEY (`id_layanan`) REFERENCES `layanan` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+DROP TABLE IF EXISTS `transaksi`;
+DROP TABLE IF EXISTS `users`;
+DROP TABLE IF EXISTS `layanan`;
+DROP TABLE IF EXISTS `fasilitas`;
+DROP TABLE IF EXISTS `pengaturan`;
 
 -- ----------------------------
--- Records of detail_transaksi
+-- Table structure for users
 -- ----------------------------
+CREATE TABLE `users`  (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `nama_lengkap` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `username` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `username`(`username` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of users
+-- ----------------------------
+INSERT INTO `users` VALUES (1, 'sofyan yunus rohman', 'sofyan@sentul.com', '$2y$12$TvKC/u7zL9r981U1qt4GXOM6Wdf29o5W.QUNF6DzX/aeKGMBCOef');
+INSERT INTO `users` VALUES (2, 'eqy priska pratama', 'eqy@sentul.com', '$2y$12$jTDli1olFO/1v3X91UzpJO7RwN/nlF/1Ns0usrJl421ib/b5A.g9G');
+INSERT INTO `users` VALUES (3, 'dokter qolby al hasani', 'dokter@sentul.com', '$2y$12$wNvsGB1fZNu37UOXoUayYu.aXTWAXLA7S2T4bDKbUoRIBYaZNTQp2');
 
 -- ----------------------------
 -- Table structure for fasilitas
 -- ----------------------------
-DROP TABLE IF EXISTS `fasilitas`;
 CREATE TABLE `fasilitas`  (
   `id` int NOT NULL AUTO_INCREMENT,
   `nama` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -63,7 +69,6 @@ INSERT INTO `fasilitas` VALUES (4, 'Gazebo & Lounge Tepi Kolam', 'Area istirahat
 -- ----------------------------
 -- Table structure for layanan
 -- ----------------------------
-DROP TABLE IF EXISTS `layanan`;
 CREATE TABLE `layanan`  (
   `id` int NOT NULL AUTO_INCREMENT,
   `nama` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -85,7 +90,6 @@ INSERT INTO `layanan` VALUES (4, 'Rompi Pelampung', 'tambahan', 5000, 'buah', 1)
 -- ----------------------------
 -- Table structure for pengaturan
 -- ----------------------------
-DROP TABLE IF EXISTS `pengaturan`;
 CREATE TABLE `pengaturan`  (
   `id` int NOT NULL AUTO_INCREMENT,
   `jadwal_operasional` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -103,7 +107,6 @@ INSERT INTO `pengaturan` VALUES (1, 'Setiap Hari, 07.00 – 17.00 WIB', 'Jl. Gat
 -- ----------------------------
 -- Table structure for transaksi
 -- ----------------------------
-DROP TABLE IF EXISTS `transaksi`;
 CREATE TABLE `transaksi`  (
   `id` int NOT NULL AUTO_INCREMENT,
   `kode_tiket` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
@@ -120,7 +123,7 @@ CREATE TABLE `transaksi`  (
   UNIQUE INDEX `kode_tiket`(`kode_tiket` ASC) USING BTREE,
   UNIQUE INDEX `midtrans_order_id`(`midtrans_order_id` ASC) USING BTREE,
   INDEX `id_user`(`id_user` ASC) USING BTREE,
-  CONSTRAINT `id_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+  CONSTRAINT `transaksi_ibfk_1` FOREIGN KEY (`id_user`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -128,23 +131,24 @@ CREATE TABLE `transaksi`  (
 -- ----------------------------
 
 -- ----------------------------
--- Table structure for users
+-- Table structure for detail_transaksi
 -- ----------------------------
-DROP TABLE IF EXISTS `users`;
-CREATE TABLE `users`  (
+CREATE TABLE `detail_transaksi`  (
   `id` int NOT NULL AUTO_INCREMENT,
-  `nama_lengkap` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `username` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
+  `id_transaksi` int NOT NULL,
+  `id_layanan` int NOT NULL,
+  `qty` int NOT NULL,
+  `harga_satuan` int NOT NULL,
+  `subtotal` int NOT NULL,
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `username`(`username` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+  INDEX `id_transaksi`(`id_transaksi` ASC) USING BTREE,
+  INDEX `id_layanan`(`id_layanan` ASC) USING BTREE,
+  CONSTRAINT `detail_transaksi_ibfk_1` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
+  CONSTRAINT `detail_transaksi_ibfk_2` FOREIGN KEY (`id_layanan`) REFERENCES `layanan` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
--- Records of users
+-- Records of detail_transaksi
 -- ----------------------------
-INSERT INTO `users` VALUES (1, 'sofyan yunus rohman', 'sofyan@sentul.com', '$2y$12$TvKC/u7zL9r981U1qt4GXOM6Wdf29o5W.QUNF6DzX/aeKGMBCOef');
-INSERT INTO `users` VALUES (2, 'eqy priska pratama', 'eqy@sentul.com', '$2y$12$jTDli1olFO/1v3X91UzpJO7RwN/nlF/1Ns0usrJl421ib/b5A.g9G');
-INSERT INTO `users` VALUES (3, 'dokter qolby al hasani', 'dokter@sentul.com', '$2y$12$wNvsGB1fZNu37UOXoUayYu.aXTWAXLA7S2T4bDKbUoRIBYaZNTQp2');
 
 SET FOREIGN_KEY_CHECKS = 1;
