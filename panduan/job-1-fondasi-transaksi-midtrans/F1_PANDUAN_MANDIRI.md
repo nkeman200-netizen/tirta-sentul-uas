@@ -97,42 +97,43 @@
 </details>
 
 <details>
-<summary><strong>Commit #4 — CSS Global Panel Admin & Zonasi File CSS Per Job (admin/assets/)</strong></summary>
+<summary><strong>Commit #4 — Template HTML Header/Footer Admin & Placeholder cek_session.php</strong></summary>
 
-- **Target File:** `admin/assets/admin.css`, `admin/assets/job1.css`, `admin/assets/job2.css`, `admin/assets/job3.css`.
-- **Kontrak Wajib (Anti Konflik CSS):**
-  - `admin.css` hanya berisi **komponen global bersama**: `:root` (palet warna UTS), `.admin-wrapper`, `.admin-sidebar`, `.admin-main`, `.card`, `.table-admin`, `.form-group`, `.btn-primary`, `.btn-secondary`, `.btn-danger`, `.alert-success`, `.alert-error`, `.badge` (`.badge-lunas`, `.badge-dipakai`, `.badge-menunggu`, `.badge-kadaluarsa`).
-  - Buat 3 file zonasi kosong siap isi (`job1.css`, `job2.css`, `job3.css`) dengan komentar header zona masing-masing. Setelah Epik 0 merge, Job 2 & Job 3 **hanya mengedit file `job2.css`/`job3.css` miliknya**, bukan `admin.css`!
+- **Target File:** `admin/layout/header_admin.php`, `admin/layout/footer_admin.php`, `admin/cek_session.php` (placeholder sementara).
+- **Kontrak Wajib (Alur Natural HTML ➔ CSS):**
+  - Buat kerangka HTML panel admin lebih dulu agar CSS di Commit #5 langsung punya struktur HTML yang jelas untuk di-styling.
+  - Definisikan `$base_admin` di `header_admin.php` (mis. `"/admin"` untuk virtual host Laragon seperti `.test`, atau `"/sentul-uas/admin"` untuk akses subfolder) agar path CSS dan link menu aman dipanggil dari subfolder (`admin/transaksi/`, `admin/layanan/`, `admin/fasilitas/`).
+  - Panggil keempat CSS di `<head>`: `admin.css`, `job1.css`, `job2.css`, dan `job3.css`.
+  - Siapkan struktur class layout shell (`.admin-wrapper`, `.admin-sidebar`, `.sidebar-brand`, `.sidebar-menu`, `.admin-main`, `.admin-topbar`, `.admin-user-info`) dan 8 menu sidebar: Dashboard, Verifikasi Kode, Transaksi Walk-in, Riwayat Transaksi, Master Layanan, CMS Fasilitas, Pengaturan Situs, dan Logout.
+  - Buat `admin/cek_session.php` placeholder 2 baris (`session_start();`) sementara agar halaman Job 1 & Job 3 tidak fatal error saat di-`require_once` sebelum Job 2 menyelesaikan PR autentikasi sungguhan.
 - **Checklist Uji Coba:**
-  - [ ] Keempat file CSS terbuat rapi dan siap dipakai di `header_admin.php`.
+  - [ ] Struktur HTML `header_admin.php` dan `footer_admin.php` bebas error PHP (`include`/`require` aman).
 - **Perintah Git:**
   ```bash
-  git add admin/assets/
-  git commit -m "style(admin): buat css global panel admin dan 3 file css zonasi anti konflik"
+  git add admin/layout/ admin/cek_session.php
+  git commit -m "feat(admin): buat template html layout admin dan placeholder cek_session"
   ```
-- **Cek Pemahaman:** *Bagaimana pemisahan `admin.css` global dan `job1/2/3.css` mencegah terjadinya merge conflict Git?*
+- **Cek Pemahaman:** *Mengapa di `header_admin.php` kita menggunakan variabel `$base_admin` daripada menulis link relatif seperti `dashboard.php`?*
 
 </details>
 
 <details>
-<summary><strong>Commit #5 — Template Header/Footer Admin & Placeholder cek_session.php (+ PR #1 ke main!)</strong></summary>
+<summary><strong>Commit #5 — CSS Layout Shell Admin & 3 File Zonasi Kosong (+ PR #1 ke main!)</strong></summary>
 
-- **Target File:** `admin/layout/header_admin.php`, `admin/layout/footer_admin.php`, `admin/cek_session.php` (placeholder sementara).
-- **Kontrak Wajib:**
-  - Definisikan `$base_admin` di `header_admin.php` (mis. `"/admin"` untuk virtual host Laragon seperti `.test`, atau `"/sentul-uas/admin"` untuk akses subfolder) agar path CSS dan link menu aman dipanggil dari subfolder (`admin/transaksi/`, `admin/layanan/`, `admin/fasilitas/`).
-  - Panggil keempat CSS di `<head>`: `admin.css`, `job1.css`, `job2.css`, dan `job3.css`.
-  - Siapkan 8 menu sidebar: Dashboard, Verifikasi Kode, Transaksi Walk-in, Riwayat Transaksi, Master Layanan, CMS Fasilitas, Pengaturan Situs, dan Logout.
-  - Buat `admin/cek_session.php` placeholder 2 baris (`session_start();`) sementara agar halaman Job 1 & Job 3 tidak fatal error saat di-`require_once` sebelum Job 2 menyelesaikan PR autentikasi sungguhan.
+- **Target File:** `admin/assets/admin.css`, `admin/assets/job1.css`, `admin/assets/job2.css`, `admin/assets/job3.css`.
+- **Kontrak Wajib (Anti Konflik CSS & Tanpa CSS Nganggur):**
+  - `admin.css` **hanya** berisi CSS yang langsung dipakai oleh `header_admin.php` & `footer_admin.php`: `*` reset, `:root` (palet warna UTS), `body`, `.admin-wrapper`, `.admin-sidebar`, `.sidebar-*`, `.admin-main`, `.admin-topbar`, `.admin-user-info`, dan `@media (max-width: 768px)` khusus layout shell. **Jangan membuat CSS komponen (card, tabel, form, tombol, badge) sebelum halaman HTML-nya dibuat!**
+  - Buat 3 file zonasi kosong siap isi (`job1.css`, `job2.css`, `job3.css`) dengan komentar header zona masing-masing. Setelah Epik 0 merge, setiap anggota baru menulis CSS komponen halaman persis saat HTML-nya dibuat di file `jobX.css` miliknya!
 - **Checklist Uji Coba:**
-  - [ ] Tidak ada error PHP saat `header_admin.php` dibuka; sidebar Navy & Biru Air tampil bersih.
+  - [ ] Coba muat sementara `header_admin.php` + `footer_admin.php` di browser ➔ sidebar Navy & topbar tampil rapi dan responsif tanpa CSS yang mubazir.
 - **Perintah Git & PR #1 (Buka Gerbang Paralel untuk Job 2 & Job 3!):**
   ```bash
-  git add admin/layout/ admin/cek_session.php
-  git commit -m "feat(admin): buat template layout admin bersama dan placeholder cek_session"
+  git add admin/assets/
+  git commit -m "style(admin): buat css layout shell admin dan 3 file css zonasi kosong"
   git push -u origin feat/job1-fondasi
   ```
   *Buka GitHub ➔ buat Pull Request dari `feat/job1-fondasi` ke `main` ➔ Merge ➔ kabari Job 2 & Job 3 untuk langsung `git clone` dan mulai paralel!*
-- **Cek Pemahaman:** *Mengapa di `header_admin.php` kita menggunakan variabel `$base_admin` daripada menulis link relatif seperti `dashboard.php`?*
+- **Cek Pemahaman:** *Bagaimana pemisahan `admin.css` layout shell dan `job1/2/3.css` mencegah terjadinya merge conflict Git sekaligus menjaga CSS tetap dipakai sesuai kebutuhan?*
 
 </details>
 
@@ -276,7 +277,7 @@ git checkout -b feat/job1-transaksi-midtrans
 <summary><strong>Commit #12 — Form Cek Kode Tiket & Deteksi 6 Kondisi Status (admin/verifikasi.php)</strong></summary>
 
 - **Target File:** `admin/verifikasi.php`, `admin/assets/job1.css`
-- **Kontrak Wajib:** Baris 1 wajib `require_once 'cek_session.php';` & `require_once '../config/koneksi.php';`, bungkus dengan `header_admin.php` & `footer_admin.php`. Tambahkan style kartu verifikasi khusus di `admin/assets/job1.css`.
+- **Kontrak Wajib:** Baris 1 wajib `require_once 'cek_session.php';` & `require_once '../config/koneksi.php';`, bungkus dengan `header_admin.php` & `footer_admin.php`. Setelah struktur HTML form & kartu selesai ditulis, tambahkan style komponen (kartu verifikasi, input cek kode, tombol, alert, dan badge status) ke `admin/assets/job1.css`.
 - **Alur Logika (Pseudocode PHP):**
   1. Form `GET` input `kode` + tombol *"Cek Kode"*.
   2. Query `transaksi` (plus `LEFT JOIN users u ON t.id_user = u.id` untuk nama verifikator bila sudah dipakai) & `detail_transaksi JOIN layanan`.
@@ -318,6 +319,7 @@ git checkout -b feat/job1-transaksi-midtrans
 - **Kontrak Wajib:**
   - Baris 1 wajib `require_once '../cek_session.php';` & `require_once '../../config/koneksi.php';`.
   - Ambil seluruh layanan aktif (`SELECT * FROM layanan WHERE is_active = 1 ORDER BY kategori, nama`).
+  - Setelah HTML form & tabel walk-in selesai ditulis, tambahkan style tabel dan tombolnya ke `admin/assets/job1.css`.
 - **Alur Logika (HTML + JS):**
   1. `<form action="proses_tambah.php" method="POST" id="form-walkin">`: `nama_pengunjung` (opsional agar antrean loket cepat), `no_hp` (opsional), `tanggal_kunjungan` (default hari ini).
   2. Tabel multi-item: setiap baris menampilkan nama layanan, kategori, harga (`data-harga`), input `name="qty[<?= $row['id']; ?>]"` (`min="0" value="0"`), dan sel subtotal baris.
@@ -385,7 +387,7 @@ git checkout -b feat/job1-transaksi-midtrans
 3. Jelaskan alur integrasi Midtrans Sandbox di PHP Native (`cURL`, Snap Token, dan verifikasi status *server-side*) serta cara menjaga Server Key tidak bocor ke GitHub!
 4. Bagaimana sistem menjamin 1 kode tiket hanya berlaku tepat 1 hari dan mustahil di-*redeem* dua kali?
 5. Jelaskan alur penyimpanan transaksi Walk-in multi-item ke `transaksi` dan `detail_transaksi` memakai `mysqli_insert_id($conn)`!
-6. Mengapa di proyek ini CSS panel admin dipisah menjadi `admin.css` (global) dan `job1/2/3.css` (zonasi)?
+6. Mengapa di proyek ini CSS panel admin dipisah menjadi `admin.css` (layout shell) dan `job1/2/3.css` (komponen halaman per job)?
 
 ### B. 3 Latihan Modifikasi Langsung (*Live Coding* — Target 3 Menit per Soal)
 1. **Latihan 1:** *"Ubah aturan hari libur supaya hari Jumat juga otomatis memakai tarif Weekend!"*

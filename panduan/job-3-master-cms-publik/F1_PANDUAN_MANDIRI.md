@@ -8,7 +8,7 @@
 - **Syarat Mulai:** Tunggu **PR #1 Epik 0 dari Job 1** masuk ke branch `main` (setelah itu kamu & Job 2 langsung bisa jalan paralel di hari yang sama!).
 
 > **Tip Baca:** Klik judul tiap langkah **Commit** di bawah untuk membuka/melipat (*collapse*) instruksi detailnya!  
-> **Aturan CSS Anti-Konflik:** Jangan mengedit `admin/assets/admin.css`. Semua tambahan CSS khusus panel admin milikmu (misal pratinjau thumbnail fasilitas & lebar form CMS) tulis di **`admin/assets/job3.css`**!
+> **Aturan CSS Anti-Konflik & Alur HTML ➔ CSS:** Jangan mengedit `admin/assets/admin.css` (yang hanya berisi layout shell sidebar/topbar). Tulis HTML halaman terlebih dahulu, lalu tambahkan CSS komponen yang langsung dipakai halamanmu (card, tabel, badge aktif/nonaktif, input form, tombol aksi, alert, pratinjau thumbnail fasilitas, & lebar form CMS) di **`admin/assets/job3.css`**!
 
 ---
 
@@ -53,20 +53,21 @@
 </details>
 
 <details>
-<summary><strong>Commit #2 — Daftar Master Layanan (admin/layanan/index.php)</strong></summary>
+<summary><strong>Commit #2 — Daftar Master Layanan (admin/layanan/index.php & job3.css)</strong></summary>
 
-- **Target File:** `admin/layanan/index.php`
+- **Target File:** `admin/layanan/index.php`, `admin/assets/job3.css`
 - **Kontrak Wajib:**
   - Baris pertama WAJIB `require_once '../cek_session.php';` & `require_once '../../config/koneksi.php';`, bungkus dengan `header_admin.php` & `footer_admin.php`.
-- **Alur Logika (Pseudocode PHP):**
+- **Alur Logika (Pseudocode PHP + CSS):**
   1. Query `SELECT * FROM layanan ORDER BY kategori, nama`.
   2. Tampilkan tombol **"+ Tambah Layanan"** (`tambah.php`) dan area pesan flash (`$_GET['pesan']` / `$_GET['error']`).
   3. Tampilkan tabel `.table-admin`: No, Nama Layanan, Kategori (`Tiket Weekday`/`Tiket Weekend`/`Layanan Tambahan`), Harga (`Rp ...`), Satuan, Badge Status (`Aktif` / `Nonaktif`), serta tombol **Edit** & **Hapus** (`onclick="return confirm(...)"` — **Pola G**).
+  4. Setelah HTML tabel selesai ditulis, tambahkan styling `.card`, `.table-admin`, tombol aksi, alert, serta `.badge-aktif` / `.badge-nonaktif` di `admin/assets/job3.css`.
 - **Checklist Uji Coba:**
   - [ ] Seluruh data seed `layanan` tampil rapi dengan badge status Aktif/Nonaktif.
 - **Perintah Git:**
   ```bash
-  git add admin/layanan/index.php
+  git add admin/layanan/index.php admin/assets/job3.css
   git commit -m "feat(layanan): buat halaman daftar master layanan dan konfirmasi hapus js"
   ```
 - **Cek Pemahaman:** *Mengapa di `admin/layanan/index.php` kita menulis `../cek_session.php` (1 tingkat ke atas), sedangkan untuk koneksi menulis `../../config/koneksi.php` (2 tingkat ke atas)?*
@@ -74,22 +75,23 @@
 </details>
 
 <details>
-<summary><strong>Commit #3 — Form & Proses Tambah Layanan (admin/layanan/tambah.php)</strong></summary>
+<summary><strong>Commit #3 — Form & Proses Tambah Layanan (admin/layanan/tambah.php & job3.css)</strong></summary>
 
-- **Target File:** `admin/layanan/tambah.php`
+- **Target File:** `admin/layanan/tambah.php`, `admin/assets/job3.css`
 - **Kontrak Wajib:**
   - Wajib `mysqli_prepare()` (**Pola B**).
   - Nilai `<select name="kategori">` hanya boleh: `'tiket_weekday'`, `'tiket_weekend'`, `'tambahan'`.
-- **Alur Logika (Pseudocode PHP + JS):**
+- **Alur Logika (Pseudocode PHP + JS + CSS):**
   1. Form `POST`: `nama`, `kategori`, `harga` (`type="number" min="1000"`), `satuan`.
-  2. Validasi JS sederhana (tolak bila nama kosong atau harga <= 0).
-  3. Saat POST diterima: validasi ulang di PHP, lalu `INSERT INTO layanan (nama, kategori, harga, satuan, is_active) VALUES (?, ?, ?, ?, 1)`.
-  4. Redirect ke `index.php?pesan=ditambah` + `exit;`.
+  2. Tambahkan style form (`.form-group`, input/select/textarea) di `admin/assets/job3.css` setelah HTML form dibuat.
+  3. Validasi JS sederhana (tolak bila nama kosong atau harga <= 0).
+  4. Saat POST diterima: validasi ulang di PHP, lalu `INSERT INTO layanan (nama, kategori, harga, satuan, is_active) VALUES (?, ?, ?, ?, 1)`.
+  5. Redirect ke `index.php?pesan=ditambah` + `exit;`.
 - **Checklist Uji Coba:**
   - [ ] Tambah 1 layanan baru (mis. "Sewa Kacamata Renang" Rp 15.000) ➔ tersimpan di DB & muncul di daftar.
 - **Perintah Git:**
   ```bash
-  git add admin/layanan/tambah.php
+  git add admin/layanan/tambah.php admin/assets/job3.css
   git commit -m "feat(layanan): tambah form dan proses simpan master layanan baru"
   ```
 - **Cek Pemahaman:** *Apa yang terjadi jika nilai `<option value="...">` pada dropdown kategori tidak sesuai daftar `ENUM` di MySQL?*

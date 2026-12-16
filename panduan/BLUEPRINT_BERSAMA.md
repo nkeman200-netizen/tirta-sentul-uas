@@ -32,9 +32,9 @@ Model **`R1`** menempatkan fondasi, seluruh mesin transaksi (Online Midtrans + W
 | **Job 2** *(Rata & Ramah)* | `[Isi Nama PIC Job 2]` | `feat/job2-auth` ➔ `feat/job2-dashboard-riwayat` | **11 commit** | Login/Logout/`cek_session.php`, Dashboard Harian, Riwayat `LEFT JOIN` + Cari & Filter Tanggal, Detail `JOIN` 4 Tabel, & Cetak Struk |
 | **Job 3** *(Rata & Ramah)* | `[Isi Nama PIC Job 3]` | `feat/job3-master-cms-publik` | **13 commit** | Header/Footer Publik, CRUD Master Layanan (`D1-A`), CMS Fasilitas Upload Foto & Pengaturan Situs, & Upgrade Etalase Publik UTS |
 
-### Prinsip Zonasi CSS Admin (0% Konflik!)
-- **`admin/assets/admin.css` (Global — Milik Job 1 di Epik 0):** Hanya berisi komponen bersama (`:root`, `.admin-wrapper`, `.admin-sidebar`, `.admin-main`, `.card`, `.table-admin`, `.form-group`, `.btn-*`, `.alert-*`, `.badge-*`). Setelah Epik 0 di-merge ke `main`, **Job 2 dan Job 3 tidak perlu mengedit `admin.css` sama sekali**.
-- **`admin/assets/job1.css`, `job2.css`, `job3.css` (Zonasi per Anggota):** Ketiga file kosong ini disiapkan Job 1 di Epik 0 dan sudah langsung di-`<link>` di `admin/layout/header_admin.php`. Setiap anggota bebas mengisi CSS khusus halamannya sendiri **hanya di file `jobX.css` miliknya**!
+### Prinsip Zonasi CSS Admin (0% Konflik & Alur Natural HTML ➔ CSS!)
+- **`admin/assets/admin.css` (Layout Shell Global — Milik Job 1 di Epik 0):** Hanya berisi kerangka layout bersama yang langsung dipakai oleh `header_admin.php` & `footer_admin.php` (`*` reset, `:root`, `body`, `.admin-wrapper`, `.admin-sidebar`, `.sidebar-*`, `.admin-main`, `.admin-topbar`, `.admin-user-info`, serta `@media` responsifnya). Setelah Epik 0 di-merge ke `main`, **Job 2 dan Job 3 tidak mengedit `admin.css`**.
+- **`admin/assets/job1.css`, `job2.css`, `job3.css` (Zonasi Komponen per Anggota):** Ketiga file kosong ini disiapkan Job 1 di Epik 0 dan sudah langsung di-`<link>` di `admin/layout/header_admin.php`. Mengikuti alur natural **HTML dulu ➔ lalu CSS**, setiap anggota baru menuliskan CSS komponen (card, tabel, form, tombol, alert, badge, dll.) **persis ketika halaman HTML-nya dibuat** di file `jobX.css` miliknya! *(Opsional di Epik 3: komponen yang kembar antar-job bisa dirapikan ke `admin.css` lewat 1 commit refactor akhir.)*
 
 ### Peta Struktur Folder Proyek
 
@@ -73,10 +73,10 @@ sentul-uas/
 │
 └── admin/
     ├── assets/
-    │   ├── admin.css                 [Job 1 di Epik 0] -> CSS global panel admin (read-only bagi Job 2/3)
-    │   ├── job1.css                  [Job 1] -> CSS khusus halaman verifikasi & walk-in
-    │   ├── job2.css                  [Job 2] -> CSS khusus login, dashboard, & @media print struk
-    │   └── job3.css                  [Job 3] -> CSS khusus thumbnail fasilitas & form CMS
+    │   ├── admin.css                 [Job 1 di Epik 0] -> CSS layout shell global panel admin (sidebar & topbar)
+    │   ├── job1.css                  [Job 1] -> CSS komponen halaman verifikasi & walk-in
+    │   ├── job2.css                  [Job 2] -> CSS komponen login, dashboard, riwayat, & @media print struk
+    │   └── job3.css                  [Job 3] -> CSS komponen layanan, thumbnail fasilitas, & form CMS
     ├── layout/
     │   ├── header_admin.php          [Job 1 di Epik 0] -> sidebar & header panel admin
     │   └── footer_admin.php          [Job 1 di Epik 0] -> penutup layout panel admin
@@ -107,7 +107,7 @@ sentul-uas/
 
 ## 3. Urutan Sinkronisasi 3 Anggota (1 Gerbang Tunggu Saja!)
 
-1. **Gerbang Tunggal — Job 1 Merge PR #1 (`Epik 0`):** Job 1 menyiapkan repo, aset UTS, `database/db_tirta_sentul.sql`, `config/koneksi.php`, `admin/assets/admin.css`, 3 file kosong `job1/2/3.css`, `admin/layout/header_admin.php` & `footer_admin.php`, plus **placeholder awal `admin/cek_session.php`** sementara (yang segera diisi logika autentikasi sungguhan oleh Job 2!).
+1. **Gerbang Tunggal — Job 1 Merge PR #1 (`Epik 0`):** Job 1 menyiapkan repo, aset UTS, `database/db_tirta_sentul.sql`, `config/koneksi.php`, `admin/layout/header_admin.php` & `footer_admin.php`, placeholder awal `admin/cek_session.php` sementara (yang segera diisi logika autentikasi sungguhan oleh Job 2!), lalu `admin/assets/admin.css` (Layout Shell) & 3 file kosong `job1/2/3.css`.
 2. **Fase Paralel Penuh (Langsung Bareng!):** Begitu PR #1 Job 1 masuk `main`, **Job 2 dan Job 3 langsung `git clone` dan jalan bersamaan** di hari yang sama tanpa saling menunggu!
    - *(Tip praktis: begitu Job 2 selesai Commit #1–#3 yaitu Login/Logout/`cek_session.php` sungguhan, Job 2 langsung merge PR #1 Auth ke `main` agar Job 1 & Job 3 bisa menguji proteksi session sungguhan dengan 1 perintah `git pull origin main`.)*
 3. **Integrasi Akhir (`Epik 3`):** Seluruh PR di-merge ke `main`, lakukan uji coba lintas modul (ubah harga di Job 3 ➔ pesan online & walk-in di Job 1 ➔ cek riwayat, filter, & cetak struk di Job 2), lalu ekspor final `.sql`, `README.md`, dan Laporan PDF.

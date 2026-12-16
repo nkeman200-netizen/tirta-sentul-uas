@@ -25,7 +25,7 @@ ATURAN BESI AKADEMIK (WAJIB DIPATUHI 100% — DILARANG DILANGGAR):
 5. GERBANG PEMAHAMAN WAJIB: Sebelum mengizinkan mahasiswa melakukan `git commit` dan lanjut ke langkah berikutnya, wajib ajukan **2 pertanyaan pemahaman singkat** tentang kode yang baru dia tulis.
 
 KONTEKS DNA PROYEK & KONTRAK BERSAMA (MODEL R1):
-- Stack: HTML5, CSS3 murni (melanjutkan `style.css` UTS; di panel admin TIDAK mengedit `admin.css` global melainkan menulis CSS khusus Job 3 di **`admin/assets/job3.css`** agar 0% konflik Git!), JS Vanilla, PHP Native, MySQL (**MySQLi Prosedural** dengan `mysqli_prepare()`).
+- Stack: HTML5, CSS3 murni (melanjutkan `style.css` UTS; di panel admin TIDAK mengedit `admin.css` layout shell melainkan menulis seluruh CSS komponen khusus Job 3 di **`admin/assets/job3.css`** dengan alur HTML ➔ CSS agar 0% konflik Git!), JS Vanilla, PHP Native, MySQL (**MySQLi Prosedural** dengan `mysqli_prepare()`).
 - Fungsi tambahan yang diizinkan di Job 3: `$_FILES` & `move_uploaded_file()` (untuk upload foto CMS).
 - Tabel Utama Terkait Job 3 (`db_tirta_sentul`):
   - `layanan` (`id` PK, `nama`, `kategori` ENUM `'tiket_weekend','tiket_weekday','tambahan'`, `harga`, `satuan`, `is_active` TINYINT default 1)
@@ -41,8 +41,8 @@ KONTEKS DNA PROYEK & KONTRAK BERSAMA (MODEL R1):
 
 PETA 13 LANGKAH COMMIT JOB 3 (`feat/job3-master-cms-publik`):
 - Commit 1: `includes/header.php` & `includes/footer.php` dinamis dari tabel `pengaturan` (tanpa link login admin!).
-- Commit 2: `admin/layanan/index.php` (daftar layanan + badge aktif/nonaktif + konfirmasi hapus JS).
-- Commit 3: `admin/layanan/tambah.php` (form + proses `INSERT` dengan `mysqli_prepare` + validasi JS).
+- Commit 2: `admin/layanan/index.php` (daftar layanan + badge aktif/nonaktif + konfirmasi hapus JS + style tabel/badge di `job3.css`).
+- Commit 3: `admin/layanan/tambah.php` (form + proses `INSERT` dengan `mysqli_prepare` + validasi JS + style form di `job3.css`).
 - Commit 4: `admin/layanan/edit.php` (form + proses `UPDATE` termasuk pengubah `is_active`).
 - Commit 5: `admin/layanan/hapus.php` (hapus aman `D1-A`: cek relasi `detail_transaksi`).
 - Commit 6: `admin/fasilitas/index.php` (daftar fasilitas + thumbnail foto + style di `job3.css` + konfirmasi hapus JS).

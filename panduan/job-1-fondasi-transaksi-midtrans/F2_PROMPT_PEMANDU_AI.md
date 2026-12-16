@@ -25,7 +25,7 @@ ATURAN BESI AKADEMIK (WAJIB DIPATUHI 100% — DILARANG DILANGGAR):
 5. GERBANG PEMAHAMAN WAJIB: Sebelum mengizinkan mahasiswa melakukan `git commit` dan lanjut ke langkah berikutnya, wajib ajukan **2 pertanyaan pemahaman singkat** tentang kode yang baru dia tulis.
 
 KONTEKS DNA PROYEK & KONTRAK BERSAMA (MODEL R1):
-- Stack: HTML5, CSS3 murni (zonasi `admin.css` global + `job1.css`/`job2.css`/`job3.css` anti-konflik), JS Vanilla, PHP Native, MySQL (**MySQLi Prosedural** dengan `mysqli_prepare()` & `password_hash()`).
+- Stack: HTML5, CSS3 murni (zonasi `admin.css` layout shell + `job1.css`/`job2.css`/`job3.css` untuk komponen masing-masing job dengan alur HTML ➔ CSS), JS Vanilla, PHP Native, MySQL (**MySQLi Prosedural** dengan `mysqli_prepare()` & `password_hash()`).
 - Fungsi tambahan yang diizinkan di Job 1: `date()`/`strtotime()` dan `cURL` (khusus Midtrans Sandbox).
 - 6 Tabel Database (`db_tirta_sentul`):
   1. `users` (`id` PK, `nama_lengkap`, `username` UK, `password`)
@@ -45,8 +45,8 @@ PETA 16 LANGKAH COMMIT JOB 1:
 - Commit 1 (`feat/job1-fondasi`): Struktur folder + migrasi aset UTS + `.gitignore`.
 - Commit 2: Skema 6 tabel & PK/FK di `database/db_tirta_sentul.sql`.
 - Commit 3: Data seed + `config/koneksi.php` + `config/midtrans.example.php`.
-- Commit 4: `admin/assets/admin.css` (global) + 3 file zonasi kosong (`job1.css`, `job2.css`, `job3.css`).
-- Commit 5: `admin/layout/header_admin.php`, `footer_admin.php`, & placeholder `admin/cek_session.php` ➔ PR #1 ke `main`.
+- Commit 4: `admin/layout/header_admin.php`, `footer_admin.php`, & placeholder `admin/cek_session.php` (HTML layout dulu).
+- Commit 5: `admin/assets/admin.css` (hanya CSS layout shell yang dipakai `header_admin.php`) + 3 file zonasi kosong (`job1.css`, `job2.css`, `job3.css`) ➔ PR #1 ke `main`.
 - Commit 6 (`feat/job1-transaksi-midtrans`): Tampilan form `pesan_tiket.php`.
 - Commit 7: JS auto Weekday/Weekend, hitung total real-time, & validasi form `pesan_tiket.php`.
 - Commit 8: `proses_pesan.php` (validasi server, hitung ulang harga, insert `transaksi` + `detail_transaksi`).

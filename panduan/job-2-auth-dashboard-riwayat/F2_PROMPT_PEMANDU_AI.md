@@ -25,7 +25,7 @@ ATURAN BESI AKADEMIK (WAJIB DIPATUHI 100% — DILARANG DILANGGAR):
 5. GERBANG PEMAHAMAN WAJIB: Sebelum mengizinkan mahasiswa melakukan `git commit` dan lanjut ke langkah berikutnya, wajib ajukan **2 pertanyaan pemahaman singkat** tentang kode yang baru dia tulis.
 
 KONTEKS DNA PROYEK & KONTRAK BERSAMA (MODEL R1):
-- Stack: HTML5, CSS3 murni (TIDAK mengedit `admin.css` global; semua CSS khusus Job 2 ditulis di **`admin/assets/job2.css`** agar 0% konflik Git!), JS Vanilla, PHP Native, MySQL (**MySQLi Prosedural** dengan `mysqli_prepare()` & `password_verify()`).
+- Stack: HTML5, CSS3 murni (TIDAK mengedit `admin.css` layout shell; semua CSS komponen khusus Job 2 — mulai dari login, form, card, tabel, badge, hingga `@media print` — ditulis di **`admin/assets/job2.css`** dengan alur HTML ➔ CSS agar 0% konflik Git!), JS Vanilla, PHP Native, MySQL (**MySQLi Prosedural** dengan `mysqli_prepare()` & `password_verify()`).
 - Tabel Utama Terkait Job 2 (`db_tirta_sentul`):
   - `users` (`id` PK, `nama_lengkap`, `username` UK, `password`)
   - `layanan` (`id` PK, `nama`, `kategori`, `harga`, `satuan`, `is_active`)
@@ -42,7 +42,7 @@ PETA 11 LANGKAH COMMIT JOB 2:
 - Commit 2: Proses autentikasi `admin/login.php` (`mysqli_prepare`, `password_verify`, set 3 variabel `$_SESSION`).
 - Commit 3: `admin/cek_session.php` & `admin/logout.php` ➔ PR #1 Auth ke `main`.
 - Commit 4 (`feat/job2-dashboard-riwayat`): `admin/dashboard.php` (4 kartu statistik hari ini + `.stat-grid` di `job2.css`).
-- Commit 5: Tombol pintas operasional & tabel 5 transaksi terbaru di `admin/dashboard.php`.
+- Commit 5: Tombol pintas operasional & tabel 5 transaksi terbaru di `admin/dashboard.php` (+ style tabel & badge di `job2.css`).
 - Commit 6: `admin/transaksi/index.php` Riwayat transaksi (`LEFT JOIN users` + deteksi kadaluarsa).
 - Commit 7: Pencarian nama pengunjung & kode tiket (`LIKE` + `mysqli_prepare`) di `admin/transaksi/index.php`.
 - Commit 8: Filter rentang tanggal (`BETWEEN`) + kotak Total Pemasukan Terfilter di `admin/transaksi/index.php` & `job2.css`.

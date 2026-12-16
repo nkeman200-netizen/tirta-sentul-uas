@@ -8,7 +8,7 @@
 - **Syarat Mulai:** Tunggu **PR #1 Epik 0 dari Job 1** masuk ke branch `main` (setelah itu kamu & Job 3 langsung bisa jalan paralel!).
 
 > **Tip Baca:** Klik judul tiap langkah **Commit** di bawah untuk membuka/melipat (*collapse*) instruksi detailnya!  
-> **Aturan CSS Anti-Konflik:** Jangan mengedit `admin/assets/admin.css`. Semua tambahan CSS khusus halamanmu (halaman login, kartu dashboard, & `@media print` struk) tulis di **`admin/assets/job2.css`**!
+> **Aturan CSS Anti-Konflik & Alur HTML ➔ CSS:** Jangan mengedit `admin/assets/admin.css` (yang hanya berisi layout shell sidebar/topbar). Tulis HTML halaman terlebih dahulu, lalu tambahkan CSS komponen yang langsung dipakai halamanmu (card login, input form, tombol, alert, kartu dashboard, tabel riwayat, badge status, & `@media print` struk) di **`admin/assets/job2.css`**!
 
 ---
 
@@ -42,8 +42,8 @@
   - Panggil `admin/assets/admin.css` dan `admin/assets/job2.css` di `<head>`.
   - Gunakan palet warna `:root` UTS (Biru Air `#0284c7`, Navy `#0a192f`, latar `#f8fafc`).
 - **Alur Logika (HTML + CSS + JS):**
-  1. Di `admin/assets/job2.css`, buat style `.login-page` (tengah layar dengan Flexbox) dan `.login-card` (kotak putih rapi berbayang halus).
-  2. Di `admin/login.php`, buat `<form method="POST" id="form-login">` dengan input `username`, `password`, tombol **Masuk**, dan area pesan error/logout.
+  1. Di `admin/login.php`, buat struktur HTML `<form method="POST" id="form-login">` di dalam `.login-page` & `.login-card` dengan input `username`, `password`, tombol **Masuk**, dan area pesan error/logout.
+  2. Setelah HTML-nya siap, buka `admin/assets/job2.css` lalu tulis style yang dipakai: `.login-page`, `.login-card`, styling input form, tombol **Masuk**, dan kotak pesan error/alert.
   3. Tambahkan validasi JavaScript sederhana pada event `submit` agar menolak kirim form bila `username` atau `password` masih kosong.
 - **Checklist Uji Coba:**
   - [ ] Buka `admin/login.php` di browser lokal (mis. `http://uas.test/admin/login.php` atau `http://localhost/sentul-uas/admin/login.php`) ➔ kotak login tampil rapi di tengah layar.
@@ -143,18 +143,18 @@ git checkout -b feat/job2-dashboard-riwayat
 </details>
 
 <details>
-<summary><strong>Commit #5 — Tabel 5 Transaksi Terbaru & Pintasan Operasional (admin/dashboard.php)</strong></summary>
+<summary><strong>Commit #5 — Tabel 5 Transaksi Terbaru & Pintasan Operasional (admin/dashboard.php & job2.css)</strong></summary>
 
-- **Target File:** `admin/dashboard.php`
-- **Alur Logika (Pseudocode PHP):**
+- **Target File:** `admin/dashboard.php`, `admin/assets/job2.css`
+- **Alur Logika (Pseudocode PHP + CSS):**
   1. Tambahkan 2 tombol pintas cepat di bawah kartu statistik: **Verifikasi Kode Tiket** (`verifikasi.php`) dan **+ Transaksi Walk-in Baru** (`transaksi/tambah.php`).
   2. Query 5 transaksi terbaru: `SELECT t.*, u.nama_lengkap AS nama_petugas FROM transaksi t LEFT JOIN users u ON t.id_user = u.id ORDER BY t.created_at DESC LIMIT 5`.
-  3. Tampilkan dalam tabel `.table-admin` lengkap dengan link **Detail** ke `transaksi/detail.php?id=...`.
+  3. Tampilkan dalam tabel `.table-admin` lengkap dengan badge status dan link **Detail** ke `transaksi/detail.php?id=...`, lalu lengkapi style tabel, badge, dan tombol di `admin/assets/job2.css` jika belum ada.
 - **Checklist Uji Coba:**
   - [ ] Tabel 5 transaksi terbaru tampil rapi (atau tampil teks *"Belum ada transaksi"* bila tabel masih kosong).
 - **Perintah Git:**
   ```bash
-  git add admin/dashboard.php
+  git add admin/dashboard.php admin/assets/job2.css
   git commit -m "feat(dashboard): tambah tombol pintas operasional dan tabel 5 transaksi terbaru"
   ```
 - **Cek Pemahaman:** *Apa fungsi klausa `ORDER BY t.created_at DESC LIMIT 5` pada query dashboard ini?*
