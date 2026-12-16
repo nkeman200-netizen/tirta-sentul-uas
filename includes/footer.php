@@ -21,9 +21,7 @@
       <!-- Kolom 3: Jadwal Operasional -->
       <div class="footer-col">
         <h4>Jam Operasional</h4>
-        <ul class="footer-links">
-          <li><?= htmlspecialchars($pengaturan['jadwal_operasional'], ENT_QUOTES, 'UTF-8'); ?></li>
-        </ul>
+        <p><?= htmlspecialchars($pengaturan['jadwal_operasional'], ENT_QUOTES, 'UTF-8'); ?></p>
       </div>
 
       <!-- Kolom 4: Kontak & Lokasi -->
@@ -49,7 +47,6 @@
 
     <div class="container footer-bottom">
       <p>&copy; <?= date('Y'); ?> Tirta Sentul Waterpark &amp; Hall Cilacap.</p>
-      <!-- DILARANG menambahkan link Login Admin/Petugas di sini -->
     </div>
   </footer>
 
