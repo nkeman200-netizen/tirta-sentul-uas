@@ -24,7 +24,6 @@
         <p><?= htmlspecialchars($pengaturan['jadwal_operasional'], ENT_QUOTES, 'UTF-8'); ?></p>
       </div>
 
-      <!-- Kolom 4: Kontak & Lokasi -->
       <div class="footer-col">
         <h4>Kontak &amp; Lokasi</h4>
         <div class="footer-contact-item">

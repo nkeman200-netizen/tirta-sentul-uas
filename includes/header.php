@@ -1,21 +1,13 @@
 <?php
-// Pastikan koneksi database termuat sekali saja ($conn berasal dari config/koneksi.php)
 require_once __DIR__ . '/../config/koneksi.php';
 
-// Nilai default jika tabel pengaturan belum terisi
-$pengaturan = [
-    'jadwal_operasional' => 'Setiap Hari, 07.00 – 17.00 WIB',
-    'alamat'             => 'Jl. Gatot Subroto No. 8, Sidanegara, Cilacap',
-    'no_wa'              => '6285326125864',
-    'link_maps'          => 'https://maps.google.com/?q=Sentul+Waterpark+Cilacap'
-];
-
-if ($conn) {
-    $query_pengaturan = mysqli_query($conn, "SELECT * FROM pengaturan WHERE id = 1 LIMIT 1");
-    if ($query_pengaturan && mysqli_num_rows($query_pengaturan) > 0) {
-        $pengaturan = mysqli_fetch_assoc($query_pengaturan);
-    }
-}
+$id = 1;
+$stmt = mysqli_prepare($conn, "SELECT * FROM pengaturan WHERE id = ?");
+mysqli_stmt_bind_param($stmt, "i", $id);
+mysqli_stmt_execute($stmt);
+$result = mysqli_stmt_get_result($stmt);
+$pengaturan = mysqli_fetch_assoc($result);
+mysqli_stmt_close($stmt);
 
 $link_wa = 'https://wa.me/' . $pengaturan['no_wa'];
 ?>
@@ -31,7 +23,6 @@ $link_wa = 'https://wa.me/' . $pengaturan['no_wa'];
 </head>
 <body>
 
-  <!-- HEADER BERSAMA -->
   <header class="site-header">
     <div class="container navbar">
       <a href="index.php" class="brand-logo" aria-label="Tirta Sentul Waterpark &amp; Hall">
