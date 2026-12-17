@@ -16,7 +16,7 @@ $link_wa = 'https://wa.me/' . $pengaturan['no_wa'];
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><?= isset($page_title) ? htmlspecialchars($page_title, ENT_QUOTES, 'UTF-8') . ' - ' : ''; ?>Tirta Sentul Waterpark &amp; Hall Cilacap</title>
+  <title><?= isset($page_title) ? htmlspecialchars($page_title, ENT_QUOTES) . ' - ' : ''; ?>Tirta Sentul Waterpark & Hall Cilacap</title>
   <meta name="description" content="Destinasi renang semi-indoor sejuk di Cilacap. Bebas terik matahari langsung dan hujan.">
   <link rel="icon" type="image/svg+xml" href="assets/images/logo-icon.svg">
   <link rel="stylesheet" href="style.css">
@@ -38,7 +38,7 @@ $link_wa = 'https://wa.me/' . $pengaturan['no_wa'];
         </ul>
       </nav>
 
-      <a href="<?= htmlspecialchars($pengaturan['link_maps'], ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.85rem;">
+      <a href="<?= htmlspecialchars($pengaturan['link_maps']); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.85rem;">
         Petunjuk Rute
       </a>
     </div>
