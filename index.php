@@ -6,7 +6,7 @@
   <title>Beranda - Tirta Sentul Waterpark & Hall Cilacap</title>
   <meta name="description" content="Destinasi renang semi-indoor sejuk di Cilacap. Bebas terik matahari langsung dan hujan.">
   <link rel="icon" type="image/svg+xml" href="assets/images/logo-icon.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
@@ -265,6 +265,6 @@
     </div>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="assets/js/script.js"></script>
 </body>
 </html>

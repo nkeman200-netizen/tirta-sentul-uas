@@ -16,8 +16,8 @@
             <ul class="sidebar-menu">
                 <li><a href="/admin/dashboard.php">Dashboard</a></li>
                 <li><a href="/admin/verifikasi.php">Verifikasi</a></li>
-                <li><a href="/admin/transaksi/tambah.php">Transaksi</a></li>
-                <li><a href="/admin/transaksi/index.php">Histori Transaksi</a></li>
+                <li><a href="/admin/transaksi/tambah.php">Kasir</a></li>
+                <li><a href="/admin/transaksi/index.php">Transaksi</a></li>
                 <li><a href="/admin/layanan/index.php">Layanan</a></li>
                 <li><a href="/admin/fasilitas/index.php">Fasilitas</a></li>
                 <li><a href="/admin/pengaturan.php">Pengaturan</a></li>

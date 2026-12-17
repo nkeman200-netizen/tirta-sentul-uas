@@ -14,14 +14,14 @@
 }
 
 :root {
-  --primary-color: #0284c7;    /* Biru Air Tirta Sentul */
-  --primary-hover: #0369a1;    /* Biru lebih gelap saat hover */
-  --navy-color: #0a192f;        /* Navy Gelap untuk teks judul & footer */
-  --bg-light: #f8fafc;          /* Latar belakang halaman */
-  --text-color: #334155;        /* Warna teks isi / paragraf */
-  --text-muted: #64748b;        /* Teks sekunder / abu-abu */
-  --white: #ffffff;             /* Putih murni */
-  --border-color: #e2e8f0;      /* Garis pembatas */
+  --primary-color: #0284c7;    
+  --primary-hover: #0369a1;    
+  --navy-color: #0a192f;       
+  --bg-light: #f8fafc;          
+  --text-color: #334155;        
+  --text-muted: #64748b;      
+  --white: #ffffff;            
+  --border-color: #e2e8f0;     
 }
 
 body {

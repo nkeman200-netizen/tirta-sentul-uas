@@ -3,7 +3,7 @@
 
 - **PIC (Nama Anggota):** `[Isi Nama Anggota Job 3]`
 - **Rujukan Wajib:** Baca [BLUEPRINT_BERSAMA.md](../BLUEPRINT_BERSAMA.md) terlebih dahulu (kontrak 6 tabel SQL, zonasi CSS anti-konflik, aturan Git, & Kamus Pola Praktikum `L2`).
-- **Area File Eksklusifmu:** `includes/header.php`, `includes/footer.php`, `index.php`, `tentang.php`, `fasilitas.php`, `script.js` (update kecil), `admin/assets/job3.css`, `admin/layanan/` (`index.php`, `tambah.php`, `edit.php`, `hapus.php`), `admin/fasilitas/` (`index.php`, `tambah.php`, `edit.php`, `hapus.php`), `admin/pengaturan.php`.
+- **Area File Eksklusifmu:** `includes/header.php`, `includes/footer.php`, `index.php`, `tentang.php`, `fasilitas.php`, `assets/js/script.js` (update kecil), `admin/assets/job3.css`, `admin/layanan/` (`index.php`, `tambah.php`, `edit.php`, `hapus.php`), `admin/fasilitas/` (`index.php`, `tambah.php`, `edit.php`, `hapus.php`), `admin/pengaturan.php`.
 - **Target Commit Terencana:** **13 commit bermakna** (melebihi syarat minimal 10 commit).
 - **Syarat Mulai:** Tunggu **PR #1 Epik 0 dari Job 1** masuk ke branch `main` (setelah itu kamu & Job 2 langsung bisa jalan paralel di hari yang sama!).
 
@@ -39,6 +39,7 @@
 - **Target File:** `includes/header.php`, `includes/footer.php`
 - **Kontrak Wajib:**
   - Diangkat dari struktur `<header>` dan `<footer>` proyek UTS, lalu menarik data `SELECT * FROM pengaturan WHERE id = 1`.
+  - Di `includes/header.php`, muat stylesheet dari `assets/css/style.css` (`<link rel="stylesheet" href="assets/css/style.css">`); di `includes/footer.php`, muat skrip dari `assets/js/script.js` (`<script src="assets/js/script.js"></script>`).
   - Menu navigasi di `includes/header.php`: `index.php` (Beranda), `tentang.php` (Tentang Kami), `fasilitas.php` (Fasilitas), `pesan_tiket.php` (Pesan Tiket), plus tombol kanan CTA (**Pesan Tiket** / **Petunjuk Rute**).
   - **ATURAN KERAS:** Di `includes/footer.php`, **TIDAK BOLEH ADA tautan "Login Admin/Petugas"** (petugas masuk langsung via URL `/admin/login.php`). Cukup tampilkan Jadwal Operasional (`jadwal_operasional`), Alamat, No. WhatsApp (`https://wa.me/...`), dan Link Google Maps dari tabel `pengaturan`.
 - **Checklist Uji Coba:**
@@ -254,20 +255,20 @@
 </details>
 
 <details>
-<summary><strong>Commit #11 — Halaman Tentang Kami Statis (tentang.php) & Update Navigasi Aktif (script.js)</strong></summary>
+<summary><strong>Commit #11 — Halaman Tentang Kami Statis (tentang.php) & Update Navigasi Aktif (assets/js/script.js)</strong></summary>
 
-- **Target File:** `tentang.php`, `script.js`
+- **Target File:** `tentang.php`, `assets/js/script.js`
 - **Kontrak Wajib:**
   - Konten *Tentang Kami* dari `tentang.html` UTS dibiarkan **statis**, hanya memakai `include 'includes/header.php';` & `footer.php`.
-  - Di `script.js` baris 18 (bawaan UTS), ubah `currentFile = "index.html";` menjadi `currentFile = "index.php";` supaya highlight menu navigasi aktif jalan mulus pada halaman `.php`!
+  - Di `assets/js/script.js` baris 18 (bawaan UTS), ubah `currentFile = "index.html";` menjadi `currentFile = "index.php";` supaya highlight menu navigasi aktif jalan mulus pada halaman `.php`!
 - **Checklist Uji Coba:**
   - [ ] Buka `index.php`, `tentang.php`, `fasilitas.php` ➔ toggle Visi Misi jalan dan garis bawah menu aktif pindah sesuai halaman!
 - **Perintah Git:**
   ```bash
-  git add tentang.php script.js
+  git add tentang.php assets/js/script.js
   git commit -m "feat(publik): konversi tentang kami statis ke php dan perbarui navigasi aktif script.js"
   ```
-- **Cek Pemahaman:** *Kenapa di `script.js` kita perlu mengubah `"index.html"` menjadi `"index.php"` saat pengguna membuka URL folder root?*
+- **Cek Pemahaman:** *Kenapa di `assets/js/script.js` kita perlu mengubah `"index.html"` menjadi `"index.php"` saat pengguna membuka URL folder root?*
 
 </details>
 
@@ -277,7 +278,7 @@
 - **Target File:** `fasilitas.php`
 - **Kontrak Wajib:**
   - Diangkat dari `fasilitas.html` UTS memakai `includes/header.php` & `footer.php`.
-  - **Katalog Wahana:** Loop `SELECT * FROM fasilitas` menggunakan struktur `.facility-card` UTS (`src`, `alt` & `<h3>` dari `nama`, `deskripsi_singkat`, dan atribut `data-info="<?= htmlspecialchars($f['deskripsi_detail']) ?>"` agar tombol *Detail Fasilitas* di `script.js` tetap jalan!).
+  - **Katalog Wahana:** Loop `SELECT * FROM fasilitas` menggunakan struktur `.facility-card` UTS (`src`, `alt` & `<h3>` dari `nama`, `deskripsi_singkat`, dan atribut `data-info="<?= htmlspecialchars($f['deskripsi_detail']) ?>"` agar tombol *Detail Fasilitas* di `assets/js/script.js` tetap jalan!).
   - **Daftar Harga Lengkap (`5A-1`):** Loop `SELECT * FROM layanan WHERE is_active = 1` sehingga HTM Weekday, Weekend, dan layanan sewa tambahan 100% sinkron dengan database, dilengkapi tombol **"Pesan Tiket Sekarang"** ke `pesan_tiket.php`.
 - **Checklist Uji Coba:**
   - [ ] Tambah 1 fasilitas di admin ➔ langsung muncul sebagai kartu baru di `fasilitas.php`!

@@ -11,7 +11,7 @@
 
 - **Repositori GitHub Resmi:** `https://github.com/nkeman200-netizen/tirta-sentul-uas.git` *(folder `panduan/` di-push lebih awal sebelum Epik 0 agar seluruh tim dapat langsung membacanya).*
 - **Studi Kasus:** Sistem Pemesanan Tiket & Pengelolaan Konten *Tirta Sentul Waterpark & Hall Cilacap* (pengembangan lanjutan dari proyek UTS).
-- **Teknologi:** HTML5, CSS3 Murni (melanjutkan `style.css` UTS + CSS admin zonasi), JavaScript Vanilla, PHP Native, MySQL (**MySQLi Prosedural** dengan `mysqli_prepare()` & `password_hash()`).
+- **Teknologi:** HTML5, CSS3 Murni (melanjutkan `assets/css/style.css` UTS + `assets/css/transaksi.css` + CSS admin zonasi), JavaScript Vanilla (`assets/js/script.js`), PHP Native, MySQL (**MySQLi Prosedural** dengan `mysqli_prepare()` & `password_hash()`).
 - **3 Fungsi Tambahan (Mintakan ACC Dosen):** `$_FILES` / `move_uploaded_file()` (upload foto CMS), `date()` / `strtotime()` (auto Weekday/Weekend & tiket 1 hari), dan `cURL` (khusus Job 1 — Midtrans Sandbox).
 - **Pemisahan Akses (`3A`):**
   - **Wilayah Publik (Root):** Dapat diakses pengunjung tanpa login (`index.php`, `tentang.php`, `fasilitas.php`, `pesan_tiket.php`, `bayar.php`, `tiket.php`). **Tidak ada tautan Login Petugas di footer publik** (petugas langsung membuka `/admin/login.php`).
@@ -42,8 +42,6 @@ Model **`R1`** menempatkan fondasi, seluruh mesin transaksi (Online Midtrans + W
 sentul-uas/
 ├── .gitignore                        [Job 1] -> wajib abaikan config/midtrans.php
 ├── README.md                         [Bersama di Epik 3]
-├── style.css                         [Job 1 migrasi UTS, Job 3 tambah style kecil jika perlu]
-├── script.js                         [Job 1 migrasi UTS, Job 3 ubah default ke index.php]
 ├── index.php                         [Job 3] -> Beranda dinamis
 ├── tentang.php                       [Job 3] -> Tentang Kami (statis, include header/footer)
 ├── fasilitas.php                     [Job 3] -> Katalog fasilitas + daftar harga dari DB
@@ -54,6 +52,11 @@ sentul-uas/
 ├── tiket.php                         [Job 1] -> Kartu E-Ticket 1-hari & cetak PDF
 │
 ├── assets/
+│   ├── css/
+│   │   ├── style.css                 [Job 1 migrasi UTS, Job 3 tambah style kecil jika perlu]
+│   │   └── transaksi.css             [Job 1] -> CSS halaman publik pesan_tiket, bayar, & tiket
+│   ├── js/
+│   │   └── script.js                 [Job 1 migrasi UTS, Job 3 ubah default ke index.php]
 │   └── images/
 │       ├── (file gambar UTS)         [Job 1 migrasi UTS]
 │       └── fasilitas/                [Job 3] -> folder tujuan upload foto CMS (beri .gitkeep)
@@ -196,7 +199,7 @@ Semua anggota **WAJIB** menggunakan persis nama database, nama tabel, nama kolom
    - Jika `$row['status'] === 'lunas' && $row['tanggal_kunjungan'] < date('Y-m-d')` ➔ tampilkan label **"Kadaluarsa"** dan tolak Redeem.
    - Jika `$row['status'] === 'lunas' && $row['tanggal_kunjungan'] > date('Y-m-d')` ➔ di loket verifikasi tampilkan **"Belum Tanggal Kunjungan"** dan tolak Redeem.
    - Redeem **hanya diizinkan** jika `$row['status'] === 'lunas' && $row['tanggal_kunjungan'] === date('Y-m-d')`.
-5. **Palet Warna Resmi Tirta Sentul (Wajib Dipakai di `style.css` & `admin.css`):**
+5. **Palet Warna Resmi Tirta Sentul (Wajib Dipakai di `assets/css/style.css` & `admin/assets/admin.css`):**
    - `--primary-color: #0284c7;` (Biru Air)
    - `--primary-hover: #0369a1;` (Biru Gelap Hover)
    - `--navy-color: #0a192f;` (Navy Sidebar / Header)

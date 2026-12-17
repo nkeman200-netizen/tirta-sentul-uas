@@ -82,8 +82,8 @@ CREATE TABLE `layanan`  (
 -- ----------------------------
 -- Records of layanan
 -- ----------------------------
-INSERT INTO `layanan` VALUES (1, 'Tiket WeekdDay', 'tiket_weekend', 15000, 'tiket', 1);
-INSERT INTO `layanan` VALUES (2, 'Tiket WeekEnd', 'tiket_weekend', 20000, 'tiket', 1);
+INSERT INTO `layanan` VALUES (1, 'Tiket Weekday', 'tiket_weekday', 15000, 'tiket', 1);
+INSERT INTO `layanan` VALUES (2, 'Tiket Weekend', 'tiket_weekend', 20000, 'tiket', 1);
 INSERT INTO `layanan` VALUES (3, 'Ban Pelampung', 'tambahan', 5000, 'buah', 1);
 INSERT INTO `layanan` VALUES (4, 'Rompi Pelampung', 'tambahan', 5000, 'buah', 1);
 

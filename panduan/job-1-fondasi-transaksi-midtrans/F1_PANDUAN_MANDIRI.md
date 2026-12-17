@@ -3,7 +3,7 @@
 
 - **PIC (Nama Anggota):** `[Isi Nama Anggota Job 1]`
 - **Rujukan Wajib:** Baca [BLUEPRINT_BERSAMA.md](../BLUEPRINT_BERSAMA.md) terlebih dahulu (kontrak 6 tabel SQL, zonasi CSS anti-konflik, aturan Git, & Kamus Pola Praktikum `L2`).
-- **Area File Eksklusifmu:** `.gitignore`, `database/db_tirta_sentul.sql`, `config/koneksi.php`, `config/midtrans.example.php`, `config/midtrans_helper.php`, `admin/assets/admin.css` (global), `admin/assets/job1.css`, `admin/layout/header_admin.php`, `admin/layout/footer_admin.php`, `pesan_tiket.php`, `proses_pesan.php`, `bayar.php`, `proses_verifikasi_bayar.php`, `tiket.php`, `admin/verifikasi.php`, `admin/transaksi/tambah.php`, `admin/transaksi/proses_tambah.php`.
+- **Area File Eksklusifmu:** `.gitignore`, `database/db_tirta_sentul.sql`, `config/koneksi.php`, `config/midtrans.example.php`, `config/midtrans_helper.php`, `assets/css/transaksi.css`, `admin/assets/admin.css` (global), `admin/assets/job1.css`, `admin/layout/header_admin.php`, `admin/layout/footer_admin.php`, `pesan_tiket.php`, `proses_pesan.php`, `bayar.php`, `proses_verifikasi_bayar.php`, `tiket.php`, `admin/verifikasi.php`, `admin/transaksi/tambah.php`, `admin/transaksi/proses_tambah.php`.
 - **Target Commit Terencana:** **16 commit bermakna** (melebihi syarat minimal 10 commit).
 
 > **Tip Baca:** Klik judul tiap langkah **Commit** di bawah untuk membuka/melipat (*collapse*) instruksi detailnya!
@@ -37,10 +37,10 @@
 <details>
 <summary><strong>Commit #1 — Struktur Folder, Migrasi Aset UTS, & .gitignore</strong></summary>
 
-- **Target File:** `.gitignore`, `style.css`, `script.js`, `index.php`, `tentang.php`, `fasilitas.php`, folder `assets/images/` (salin dari proyek UTS), `assets/images/fasilitas/.gitkeep`.
+- **Target File:** `.gitignore`, `assets/css/style.css`, `assets/js/script.js`, `index.php`, `tentang.php`, `fasilitas.php`, folder `assets/images/` (salin dari proyek UTS), `assets/images/fasilitas/.gitkeep`.
 - **Kontrak Wajib:**
   - Di dalam `.gitignore`, tulis minimal: `config/midtrans.php`.
-  - Salin utuh `style.css`, `script.js`, semua gambar, serta `index.html`, `tentang.html`, `fasilitas.html` dari proyek UTS `sentul` lalu langsung rename ke `.php` (`index.php`, `tentang.php`, `fasilitas.php`) agar tidak bentrok `index.html` vs `index.php`.
+  - Salin utuh `style.css` (ke `assets/css/style.css`), `script.js` (ke `assets/js/script.js`), semua gambar, serta `index.html`, `tentang.html`, `fasilitas.html` dari proyek UTS `sentul` lalu langsung rename ke `.php` (`index.php`, `tentang.php`, `fasilitas.php`) agar tidak bentrok `index.html` vs `index.php`.
 - **Alur Kerja:**
   1. Buat folder `config/`, `database/`, `includes/`, `assets/images/fasilitas/`, `admin/assets/`, `admin/layout/`, `admin/transaksi/`, `admin/layanan/`, `admin/fasilitas/`.
   2. Salin aset UTS dan buat `.gitignore`.
@@ -48,7 +48,7 @@
   - [ ] Cek `git status`: aset UTS terdeteksi dan `.gitignore` terbaca.
 - **Perintah Git:**
   ```bash
-  git add .gitignore style.css script.js assets/
+  git add .gitignore assets/ index.php tentang.php fasilitas.php
   git commit -m "chore(init): siapkan struktur folder, aset uts, dan gitignore"
   ```
 - **Cek Pemahaman:** *Mengapa `config/midtrans.php` wajib masuk `.gitignore`, padahal `config/midtrans.example.php` boleh di-commit?*
@@ -151,7 +151,7 @@ git checkout -b feat/job1-transaksi-midtrans
 <details>
 <summary><strong>Commit #6 — Tampilan Form Guest Checkout (pesan_tiket.php)</strong></summary>
 
-- **Target File:** `pesan_tiket.php`
+- **Target File:** `pesan_tiket.php`, `assets/css/transaksi.css`
 - **Kontrak Wajib:**
   - Ambil seluruh layanan aktif (`SELECT * FROM layanan WHERE is_active = 1`).
   - Field `<form action="proses_pesan.php" method="POST" id="form-pesan">`: `nama_pengunjung` (wajib di online), `no_hp` (wajib di online), `tanggal_kunjungan` (`min="<?= date('Y-m-d'); ?>"`), `qty_tiket` (`min="1"`), serta daftar layanan `tambahan` (`qty_tambahan[id]`, `min="0"`).
@@ -160,7 +160,7 @@ git checkout -b feat/job1-transaksi-midtrans
   - [ ] Buka `pesan_tiket.php` di browser lokal ➔ layanan tampil dari database dan tanggal kemarin tidak bisa dipilih.
 - **Perintah Git:**
   ```bash
-  git add pesan_tiket.php
+  git add pesan_tiket.php assets/css/transaksi.css
   git commit -m "feat(checkout): buat tampilan form pemesanan tiket guest checkout"
   ```
 - **Cek Pemahaman:** *Mengapa daftar harga diambil dengan syarat `WHERE is_active = 1`?*
@@ -170,7 +170,7 @@ git checkout -b feat/job1-transaksi-midtrans
 <details>
 <summary><strong>Commit #7 — JS Auto Weekday/Weekend, Hitung Total Real-Time, & Validasi Form</strong></summary>
 
-- **Target File:** `pesan_tiket.php`
+- **Target File:** `pesan_tiket.php`, `assets/css/transaksi.css`
 - **Alur Logika (Pseudocode JS):**
   1. Baca `tanggal_kunjungan` dengan `new Date(tanggal + 'T00:00:00').getDay()`: nilai `0` atau `6` ➔ **Weekend**, `1`–`5` ➔ **Weekday**.
   2. Tampilkan badge jenis tarif otomatis, hitung `qty_tiket * harga_aktif` + seluruh layanan tambahan yang `qty > 0`, lalu cetak Total Bayar format Rupiah.
@@ -232,7 +232,7 @@ git checkout -b feat/job1-transaksi-midtrans
 <details>
 <summary><strong>Commit #10 — Halaman Pembayaran Snap & Verifikasi Server-Side (bayar.php & proses_verifikasi_bayar.php)</strong></summary>
 
-- **Target File:** `bayar.php`, `proses_verifikasi_bayar.php`
+- **Target File:** `bayar.php`, `proses_verifikasi_bayar.php`, `assets/css/transaksi.css` (jika perlu tambahan style halaman bayar)
 - **Alur Logika (Pseudocode PHP + JS):**
   1. Di `bayar.php`: query transaksi & rincian item berdasarkan `$_GET['order_id']`. Jika sudah `lunas`, langsung redirect ke `tiket.php?kode=...`. Jika masih `menunggu`, panggil `mintaSnapToken(...)`, muat `snap.js` Sandbox, pasang tombol **"Bayar Sekarang"** (`window.snap.pay(...)` ➔ `onSuccess` redirect ke `proses_verifikasi_bayar.php?order_id=...`) dan tombol sekunder *"Cek Status Pembayaran"*.
   2. Di `proses_verifikasi_bayar.php`: jika sudah `lunas` + punya kode, langsung redirect ke `tiket.php` (anti dobel saat refresh). Jika belum, panggil `cekStatusMidtrans($order_id)`:
@@ -252,7 +252,7 @@ git checkout -b feat/job1-transaksi-midtrans
 <details>
 <summary><strong>Commit #11 — Halaman Kartu E-Ticket 1-Hari & Cetak PDF (tiket.php)</strong></summary>
 
-- **Target File:** `tiket.php`
+- **Target File:** `tiket.php`, `assets/css/transaksi.css` (`@media print` kartu e-ticket)
 - **Alur Logika (Pseudocode PHP + CSS):**
   1. Query `transaksi` dari `$_GET['kode']` + rincian item (`JOIN detail_transaksi + layanan`).
   2. Deteksi status kadaluarsa di PHP: jika `status === 'lunas' && tanggal_kunjungan < date('Y-m-d')` ➔ tampilkan badge **Kadaluarsa**.
@@ -359,7 +359,7 @@ git checkout -b feat/job1-transaksi-midtrans
 <details>
 <summary><strong>Commit #16 — Integrasi Layout Publik, Export Final .sql, & Dokumentasi README.md (+ PR Final!)</strong></summary>
 
-- **Target File:** `pesan_tiket.php`, `database/db_tirta_sentul.sql`, `README.md`
+- **Target File:** `pesan_tiket.php`, `assets/css/transaksi.css`, `database/db_tirta_sentul.sql`, `README.md`
 - **Alur Kerja:**
   1. Jalankan `git pull origin main` agar file Job 2 & Job 3 sudah masuk lokal.
   2. Pastikan `pesan_tiket.php` memakai `include 'includes/header.php';` & `footer.php` hasil Job 3.
