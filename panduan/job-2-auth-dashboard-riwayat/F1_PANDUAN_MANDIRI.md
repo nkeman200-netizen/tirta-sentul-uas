@@ -7,7 +7,6 @@
 - **Target Commit Terencana:** **11 commit bermakna** (melebihi syarat minimal 10 commit).
 - **Syarat Mulai:** Tunggu **PR #1 Epik 0 dari Job 1** masuk ke branch `main` (setelah itu kamu & Job 3 langsung bisa jalan paralel!).
 
-> **Tip Baca:** Klik judul tiap langkah **Commit** di bawah untuk membuka/melipat (*collapse*) instruksi detailnya!  
 > **Aturan CSS Anti-Konflik & Alur HTML ➔ CSS:** Jangan mengedit `admin/assets/admin.css` (yang hanya berisi layout shell sidebar/topbar). Tulis HTML halaman terlebih dahulu, lalu tambahkan CSS komponen yang langsung dipakai halamanmu (card login, input form, tombol, alert, kartu dashboard, tabel riwayat, badge status, & `@media print` struk) di **`admin/assets/job2.css`**!
 
 ---
@@ -34,8 +33,7 @@
 ## TAHAP 1: Gerbang Keamanan Login & Session (Commit #1 – #3)
 *(Selesaikan Commit #1 s.d. #3 lalu segera **Merge PR #1 Auth ke `main`** agar Job 1 dan Job 3 langsung bisa menguji proteksi `cek_session.php` sungguhan!)*
 
-<details>
-<summary><strong>Commit #1 — Tampilan Halaman Login & Validasi Form JS (admin/login.php & job2.css)</strong></summary>
+### Commit #1 — Tampilan Halaman Login & Validasi Form JS (admin/login.php & job2.css)
 
 - **Target File:** `admin/login.php`, `admin/assets/job2.css`
 - **Kontrak Wajib:**
@@ -55,10 +53,7 @@
   ```
 - **Cek Pemahaman:** *Mengapa kita menulis gaya `.login-page` di `admin/assets/job2.css` dan bukan di `admin/assets/admin.css`?*
 
-</details>
-
-<details>
-<summary><strong>Commit #2 — Proses Autentikasi Login Petugas (admin/login.php)</strong></summary>
+### Commit #2 — Proses Autentikasi Login Petugas (admin/login.php)
 
 - **Target File:** `admin/login.php`
 - **Kontrak Wajib:**
@@ -80,10 +75,7 @@
   ```
 - **Cek Pemahaman:** *Mengapa pesan error login sebaiknya berbunyi "Username atau password salah" daripada menyebut spesifik apakah username-nya yang tidak ada?*
 
-</details>
-
-<details>
-<summary><strong>Commit #3 — Proteksi Session (admin/cek_session.php) & Logout (admin/logout.php) (+ PR #1 ke main!)</strong></summary>
+### Commit #3 — Proteksi Session (admin/cek_session.php) & Logout (admin/logout.php) (+ PR #1 ke main!)
 
 - **Target File:** `admin/cek_session.php`, `admin/logout.php`
 - **Kontrak Wajib:**
@@ -104,8 +96,6 @@
   *Buka GitHub ➔ buat Pull Request dari `feat/job2-auth` ke `main` ➔ minta Ketua review & Merge!*
 - **Cek Pemahaman:** *Kenapa perintah `exit;` wajib ditulis tepat setelah `header("Location: ...")` di `cek_session.php`?*
 
-</details>
-
 ---
 
 ## TAHAP 2: Dashboard Harian, Riwayat `LEFT JOIN`, Detail `JOIN`, & Struk (Commit #4 – #11)
@@ -117,8 +107,7 @@ git pull origin main
 git checkout -b feat/job2-dashboard-riwayat
 ```
 
-<details>
-<summary><strong>Commit #4 — Dashboard Statistik Harian (admin/dashboard.php & job2.css)</strong></summary>
+### Commit #4 — Dashboard Statistik Harian (admin/dashboard.php & job2.css)
 
 - **Target File:** `admin/dashboard.php`, `admin/assets/job2.css`
 - **Kontrak Wajib:** Baris pertama wajib `require_once 'cek_session.php';` & `require_once '../config/koneksi.php';`, bungkus dengan `header_admin.php` & `footer_admin.php`.
@@ -140,10 +129,7 @@ git checkout -b feat/job2-dashboard-riwayat
   ```
 - **Cek Pemahaman:** *Apa fungsi `COALESCE(SUM(total_harga), 0)` di SQL ketika hari ini belum ada satu pun transaksi?*
 
-</details>
-
-<details>
-<summary><strong>Commit #5 — Tabel 5 Transaksi Terbaru & Pintasan Operasional (admin/dashboard.php & job2.css)</strong></summary>
+### Commit #5 — Tabel 5 Transaksi Terbaru & Pintasan Operasional (admin/dashboard.php & job2.css)
 
 - **Target File:** `admin/dashboard.php`, `admin/assets/job2.css`
 - **Alur Logika (Pseudocode PHP + CSS):**
@@ -159,10 +145,7 @@ git checkout -b feat/job2-dashboard-riwayat
   ```
 - **Cek Pemahaman:** *Apa fungsi klausa `ORDER BY t.created_at DESC LIMIT 5` pada query dashboard ini?*
 
-</details>
-
-<details>
-<summary><strong>Commit #6 — Halaman Riwayat Transaksi dengan LEFT JOIN (admin/transaksi/index.php)</strong></summary>
+### Commit #6 — Halaman Riwayat Transaksi dengan LEFT JOIN (admin/transaksi/index.php)
 
 - **Target File:** `admin/transaksi/index.php`
 - **Kontrak Wajib:**
@@ -180,10 +163,7 @@ git checkout -b feat/job2-dashboard-riwayat
   ```
 - **Cek Pemahaman:** *Apa yang terjadi pada transaksi online yang belum diredeem jika query ini memakai `INNER JOIN users`?*
 
-</details>
-
-<details>
-<summary><strong>Commit #7 — Pencarian Nama Pengunjung & Kode Tiket via Prepared Statement (admin/transaksi/index.php)</strong></summary>
+### Commit #7 — Pencarian Nama Pengunjung & Kode Tiket via Prepared Statement (admin/transaksi/index.php)
 
 - **Target File:** `admin/transaksi/index.php`
 - **Kontrak Wajib:** Semua parameter pencarian WAJIB memakai **`mysqli_prepare()`** (dilarang menempel `$_GET['cari']` langsung ke string SQL!).
@@ -200,10 +180,7 @@ git checkout -b feat/job2-dashboard-riwayat
   ```
 - **Cek Pemahaman:** *Apa arti tanda `%` di depan dan belakang kata kunci pada pola `LIKE '%kata%'` di SQL?*
 
-</details>
-
-<details>
-<summary><strong>Commit #8 — Filter Rentang Tanggal & Total Pemasukan Terfilter (admin/transaksi/index.php — M6)</strong></summary>
+### Commit #8 — Filter Rentang Tanggal & Total Pemasukan Terfilter (admin/transaksi/index.php — M6)
 
 - **Target File:** `admin/transaksi/index.php`, `admin/assets/job2.css`
 - **Alur Logika (Pseudocode PHP):**
@@ -221,10 +198,7 @@ git checkout -b feat/job2-dashboard-riwayat
   ```
 - **Cek Pemahaman:** *Mengapa baris berstatus `'menunggu'` tidak ikut dijumlahkan ke dalam Total Pemasukan?*
 
-</details>
-
-<details>
-<summary><strong>Commit #9 — Halaman Detail Transaksi dengan JOIN 4 Tabel (admin/transaksi/detail.php)</strong></summary>
+### Commit #9 — Halaman Detail Transaksi dengan JOIN 4 Tabel (admin/transaksi/detail.php)
 
 - **Target File:** `admin/transaksi/detail.php`
 - **Kontrak Wajib:**
@@ -244,10 +218,7 @@ git checkout -b feat/job2-dashboard-riwayat
   ```
 - **Cek Pemahaman:** *Kenapa di tabel rincian kita mencetak `d.harga_satuan` (dari `detail_transaksi`), bukan `l.harga` (dari tabel `layanan`)?*
 
-</details>
-
-<details>
-<summary><strong>Commit #10 — Fitur Cetak Struk Kasir dengan @media print (admin/transaksi/detail.php & job2.css — M7)</strong></summary>
+### Commit #10 — Fitur Cetak Struk Kasir dengan @media print (admin/transaksi/detail.php & job2.css — M7)
 
 - **Target File:** `admin/transaksi/detail.php`, `admin/assets/job2.css`
 - **Alur Logika (HTML + CSS — Pola G):**
@@ -262,10 +233,7 @@ git checkout -b feat/job2-dashboard-riwayat
   ```
 - **Cek Pemahaman:** *Bagaimana `@media print` menyembunyikan sidebar saat dicetak tanpa menghapus sidebar dari tampilan layar monitor?*
 
-</details>
-
-<details>
-<summary><strong>Commit #11 — Kontribusi README.md & Bukti Screenshot Laporan PDF (+ PR Final!)</strong></summary>
+### Commit #11 — Kontribusi README.md & Bukti Screenshot Laporan PDF (+ PR Final!)
 
 - **Target File:** `README.md`
 - **Alur Kerja:**
@@ -280,8 +248,6 @@ git checkout -b feat/job2-dashboard-riwayat
   git push -u origin feat/job2-dashboard-riwayat
   ```
   *Buka GitHub ➔ buat Pull Request ke `main` ➔ minta Ketua review & Merge!*
-
-</details>
 
 ---
 

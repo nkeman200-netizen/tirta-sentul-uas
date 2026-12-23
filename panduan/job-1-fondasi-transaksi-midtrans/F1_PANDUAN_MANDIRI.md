@@ -3,10 +3,8 @@
 
 - **PIC (Nama Anggota):** `[Isi Nama Anggota Job 1]`
 - **Rujukan Wajib:** Baca [BLUEPRINT_BERSAMA.md](../BLUEPRINT_BERSAMA.md) terlebih dahulu (kontrak 6 tabel SQL, zonasi CSS anti-konflik, aturan Git, & Kamus Pola Praktikum `L2`).
-- **Area File Eksklusifmu:** `.gitignore`, `database/db_tirta_sentul.sql`, `config/koneksi.php`, `config/midtrans.example.php`, `config/midtrans_helper.php`, `admin/assets/admin.css` (global), `admin/assets/job1.css`, `admin/layout/header_admin.php`, `admin/layout/footer_admin.php`, `pesan_tiket.php`, `proses_pesan.php`, `bayar.php`, `proses_verifikasi_bayar.php`, `tiket.php`, `admin/verifikasi.php`, `admin/transaksi/tambah.php`, `admin/transaksi/proses_tambah.php`.
+- **Area File Eksklusifmu:** `.gitignore`, `database/db_tirta_sentul.sql`, `config/koneksi.php`, `config/midtrans.example.php`, `config/midtrans_helper.php`, `assets/css/transaksi.css`, `admin/assets/admin.css` (global), `admin/assets/job1.css`, `admin/layout/header_admin.php`, `admin/layout/footer_admin.php`, `pesan_tiket.php`, `proses_pesan.php`, `bayar.php`, `proses_verifikasi_bayar.php`, `tiket.php`, `admin/verifikasi.php`, `admin/transaksi/tambah.php`, `admin/transaksi/proses_tambah.php`.
 - **Target Commit Terencana:** **16 commit bermakna** (melebihi syarat minimal 10 commit).
-
-> **Tip Baca:** Klik judul tiap langkah **Commit** di bawah untuk membuka/melipat (*collapse*) instruksi detailnya!
 
 ---
 
@@ -34,13 +32,12 @@
 ## TAHAP 1: Epik 0 Tunggal — Fondasi DB & Layout Admin (Commit #1 – #5)
 *(Selesaikan Commit #1 s.d. #5 lalu segera **Merge PR #1 ke `main`** supaya Job 2 & Job 3 langsung bisa jalan paralel di hari yang sama!)*
 
-<details>
-<summary><strong>Commit #1 — Struktur Folder, Migrasi Aset UTS, & .gitignore</strong></summary>
+### Commit #1 — Struktur Folder, Migrasi Aset UTS, & .gitignore
 
-- **Target File:** `.gitignore`, `style.css`, `script.js`, `index.php`, `tentang.php`, `fasilitas.php`, folder `assets/images/` (salin dari proyek UTS), `assets/images/fasilitas/.gitkeep`.
+- **Target File:** `.gitignore`, `assets/css/style.css`, `assets/js/script.js`, `index.php`, `tentang.php`, `fasilitas.php`, folder `assets/images/` (salin dari proyek UTS), `assets/images/fasilitas/.gitkeep`.
 - **Kontrak Wajib:**
   - Di dalam `.gitignore`, tulis minimal: `config/midtrans.php`.
-  - Salin utuh `style.css`, `script.js`, semua gambar, serta `index.html`, `tentang.html`, `fasilitas.html` dari proyek UTS `sentul` lalu langsung rename ke `.php` (`index.php`, `tentang.php`, `fasilitas.php`) agar tidak bentrok `index.html` vs `index.php`.
+  - Salin utuh `style.css` (ke `assets/css/style.css`), `script.js` (ke `assets/js/script.js`), semua gambar, serta `index.html`, `tentang.html`, `fasilitas.html` dari proyek UTS `sentul` lalu langsung rename ke `.php` (`index.php`, `tentang.php`, `fasilitas.php`) agar tidak bentrok `index.html` vs `index.php`.
 - **Alur Kerja:**
   1. Buat folder `config/`, `database/`, `includes/`, `assets/images/fasilitas/`, `admin/assets/`, `admin/layout/`, `admin/transaksi/`, `admin/layanan/`, `admin/fasilitas/`.
   2. Salin aset UTS dan buat `.gitignore`.
@@ -48,15 +45,12 @@
   - [ ] Cek `git status`: aset UTS terdeteksi dan `.gitignore` terbaca.
 - **Perintah Git:**
   ```bash
-  git add .gitignore style.css script.js assets/
+  git add .gitignore assets/ index.php tentang.php fasilitas.php
   git commit -m "chore(init): siapkan struktur folder, aset uts, dan gitignore"
   ```
 - **Cek Pemahaman:** *Mengapa `config/midtrans.php` wajib masuk `.gitignore`, padahal `config/midtrans.example.php` boleh di-commit?*
 
-</details>
-
-<details>
-<summary><strong>Commit #2 — Skema 6 Tabel Database & Relasi Foreign Key (database/db_tirta_sentul.sql)</strong></summary>
+### Commit #2 — Skema 6 Tabel Database & Relasi Foreign Key (database/db_tirta_sentul.sql)
 
 - **Target File:** `database/db_tirta_sentul.sql`
 - **Kontrak Wajib:** Buat 6 tabel persis sesuai Bagian 4 [BLUEPRINT_BERSAMA.md](../BLUEPRINT_BERSAMA.md): `users`, `layanan`, `transaksi`, `detail_transaksi`, `fasilitas`, `pengaturan`.
@@ -74,10 +68,7 @@
   ```
 - **Cek Pemahaman:** *Apa bedanya `ON DELETE CASCADE` pada `id_transaksi` dengan `ON DELETE RESTRICT` pada `id_layanan`?*
 
-</details>
-
-<details>
-<summary><strong>Commit #3 — Data Awal (Seed), Koneksi DB, & Template Config Midtrans</strong></summary>
+### Commit #3 — Data Awal (Seed), Koneksi DB, & Template Config Midtrans
 
 - **Target File:** `database/db_tirta_sentul.sql`, `config/koneksi.php`, `config/midtrans.example.php`.
 - **Kontrak Wajib:**
@@ -94,10 +85,7 @@
   ```
 - **Cek Pemahaman:** *Mengapa password petugas wajib disimpan memakai `password_hash()` dan bukan teks polos?*
 
-</details>
-
-<details>
-<summary><strong>Commit #4 — Template HTML Header/Footer Admin & Placeholder cek_session.php</strong></summary>
+### Commit #4 — Template HTML Header/Footer Admin & Placeholder cek_session.php
 
 - **Target File:** `admin/layout/header_admin.php`, `admin/layout/footer_admin.php`, `admin/cek_session.php` (placeholder sementara).
 - **Kontrak Wajib (Alur Natural HTML ➔ CSS):**
@@ -115,10 +103,7 @@
   ```
 - **Cek Pemahaman:** *Mengapa di `header_admin.php` kita menggunakan variabel `$base_admin` daripada menulis link relatif seperti `dashboard.php`?*
 
-</details>
-
-<details>
-<summary><strong>Commit #5 — CSS Layout Shell Admin & 3 File Zonasi Kosong (+ PR #1 ke main!)</strong></summary>
+### Commit #5 — CSS Layout Shell Admin & 3 File Zonasi Kosong (+ PR #1 ke main!)
 
 - **Target File:** `admin/assets/admin.css`, `admin/assets/job1.css`, `admin/assets/job2.css`, `admin/assets/job3.css`.
 - **Kontrak Wajib (Anti Konflik CSS & Tanpa CSS Nganggur):**
@@ -135,8 +120,6 @@
   *Buka GitHub ➔ buat Pull Request dari `feat/job1-fondasi` ke `main` ➔ Merge ➔ kabari Job 2 & Job 3 untuk langsung `git clone` dan mulai paralel!*
 - **Cek Pemahaman:** *Bagaimana pemisahan `admin.css` layout shell dan `job1/2/3.css` mencegah terjadinya merge conflict Git sekaligus menjaga CSS tetap dipakai sesuai kebutuhan?*
 
-</details>
-
 ---
 
 ## TAHAP 2: Guest Checkout, Midtrans Sandbox, & E-Ticket (Commit #6 – #11)
@@ -148,10 +131,9 @@ git pull origin main
 git checkout -b feat/job1-transaksi-midtrans
 ```
 
-<details>
-<summary><strong>Commit #6 — Tampilan Form Guest Checkout (pesan_tiket.php)</strong></summary>
+### Commit #6 — Tampilan Form Guest Checkout (pesan_tiket.php)
 
-- **Target File:** `pesan_tiket.php`
+- **Target File:** `pesan_tiket.php`, `assets/css/transaksi.css`
 - **Kontrak Wajib:**
   - Ambil seluruh layanan aktif (`SELECT * FROM layanan WHERE is_active = 1`).
   - Field `<form action="proses_pesan.php" method="POST" id="form-pesan">`: `nama_pengunjung` (wajib di online), `no_hp` (wajib di online), `tanggal_kunjungan` (`min="<?= date('Y-m-d'); ?>"`), `qty_tiket` (`min="1"`), serta daftar layanan `tambahan` (`qty_tambahan[id]`, `min="0"`).
@@ -160,17 +142,14 @@ git checkout -b feat/job1-transaksi-midtrans
   - [ ] Buka `pesan_tiket.php` di browser lokal ➔ layanan tampil dari database dan tanggal kemarin tidak bisa dipilih.
 - **Perintah Git:**
   ```bash
-  git add pesan_tiket.php
+  git add pesan_tiket.php assets/css/transaksi.css
   git commit -m "feat(checkout): buat tampilan form pemesanan tiket guest checkout"
   ```
 - **Cek Pemahaman:** *Mengapa daftar harga diambil dengan syarat `WHERE is_active = 1`?*
 
-</details>
+### Commit #7 — JS Auto Weekday/Weekend, Hitung Total Real-Time, & Validasi Form
 
-<details>
-<summary><strong>Commit #7 — JS Auto Weekday/Weekend, Hitung Total Real-Time, & Validasi Form</strong></summary>
-
-- **Target File:** `pesan_tiket.php`
+- **Target File:** `pesan_tiket.php`, `assets/css/transaksi.css`
 - **Alur Logika (Pseudocode JS):**
   1. Baca `tanggal_kunjungan` dengan `new Date(tanggal + 'T00:00:00').getDay()`: nilai `0` atau `6` ➔ **Weekend**, `1`–`5` ➔ **Weekday**.
   2. Tampilkan badge jenis tarif otomatis, hitung `qty_tiket * harga_aktif` + seluruh layanan tambahan yang `qty > 0`, lalu cetak Total Bayar format Rupiah.
@@ -184,10 +163,7 @@ git checkout -b feat/job1-transaksi-midtrans
   ```
 - **Cek Pemahaman:** *Kenapa di JavaScript kita menambahkan `'T00:00:00'` saat membuat objek `Date` dari input tanggal?*
 
-</details>
-
-<details>
-<summary><strong>Commit #8 — Proses Validasi Server & Simpan Pesanan Online (proses_pesan.php)</strong></summary>
+### Commit #8 — Proses Validasi Server & Simpan Pesanan Online (proses_pesan.php)
 
 - **Target File:** `proses_pesan.php`
 - **Kontrak Wajib:**
@@ -208,10 +184,7 @@ git checkout -b feat/job1-transaksi-midtrans
   ```
 - **Cek Pemahaman:** *Kenapa server PHP wajib menghitung ulang total harga meskipun JavaScript sudah menghitungnya?*
 
-</details>
-
-<details>
-<summary><strong>Commit #9 — Helper Koneksi API Midtrans Sandbox (config/midtrans_helper.php)</strong></summary>
+### Commit #9 — Helper Koneksi API Midtrans Sandbox (config/midtrans_helper.php)
 
 - **Target File:** `config/midtrans_helper.php` *(salin lokal `config/midtrans.php` dari `.example` berisi key Sandbox aslimu; pastikan `git status` TIDAK mendeteksi `config/midtrans.php`!)*
 - **Alur Logika (Pseudocode PHP — Pola H):**
@@ -227,12 +200,9 @@ git checkout -b feat/job1-transaksi-midtrans
   ```
 - **Cek Pemahaman:** *Apa perbedaan Client Key dan Server Key pada Midtrans?*
 
-</details>
+### Commit #10 — Halaman Pembayaran Snap & Verifikasi Server-Side (bayar.php & proses_verifikasi_bayar.php)
 
-<details>
-<summary><strong>Commit #10 — Halaman Pembayaran Snap & Verifikasi Server-Side (bayar.php & proses_verifikasi_bayar.php)</strong></summary>
-
-- **Target File:** `bayar.php`, `proses_verifikasi_bayar.php`
+- **Target File:** `bayar.php`, `proses_verifikasi_bayar.php`, `assets/css/transaksi.css` (jika perlu tambahan style halaman bayar)
 - **Alur Logika (Pseudocode PHP + JS):**
   1. Di `bayar.php`: query transaksi & rincian item berdasarkan `$_GET['order_id']`. Jika sudah `lunas`, langsung redirect ke `tiket.php?kode=...`. Jika masih `menunggu`, panggil `mintaSnapToken(...)`, muat `snap.js` Sandbox, pasang tombol **"Bayar Sekarang"** (`window.snap.pay(...)` ➔ `onSuccess` redirect ke `proses_verifikasi_bayar.php?order_id=...`) dan tombol sekunder *"Cek Status Pembayaran"*.
   2. Di `proses_verifikasi_bayar.php`: jika sudah `lunas` + punya kode, langsung redirect ke `tiket.php` (anti dobel saat refresh). Jika belum, panggil `cekStatusMidtrans($order_id)`:
@@ -247,12 +217,9 @@ git checkout -b feat/job1-transaksi-midtrans
   ```
 - **Cek Pemahaman:** *Mengapa status `lunas` tidak boleh diubah langsung lewat callback JavaScript `onSuccess` tanpa verifikasi ke server Midtrans?*
 
-</details>
+### Commit #11 — Halaman Kartu E-Ticket 1-Hari & Cetak PDF (tiket.php)
 
-<details>
-<summary><strong>Commit #11 — Halaman Kartu E-Ticket 1-Hari & Cetak PDF (tiket.php)</strong></summary>
-
-- **Target File:** `tiket.php`
+- **Target File:** `tiket.php`, `assets/css/transaksi.css` (`@media print` kartu e-ticket)
 - **Alur Logika (Pseudocode PHP + CSS):**
   1. Query `transaksi` dari `$_GET['kode']` + rincian item (`JOIN detail_transaksi + layanan`).
   2. Deteksi status kadaluarsa di PHP: jika `status === 'lunas' && tanggal_kunjungan < date('Y-m-d')` ➔ tampilkan badge **Kadaluarsa**.
@@ -266,15 +233,12 @@ git checkout -b feat/job1-transaksi-midtrans
   ```
 - **Cek Pemahaman:** *Bagaimana `tiket.php` mendeteksi tiket kadaluarsa tanpa perlu skrip otomatis (cron job) di server?*
 
-</details>
-
 ---
 
 ## TAHAP 3: Loket Verifikasi Kode & Transaksi Walk-in Multi-Item (Commit #12 – #16)
 *(Tips: jalankan `git pull origin main` begitu PR Auth dari Job 2 sudah masuk `main` supaya `cek_session.php` asli langsung aktif!)*
 
-<details>
-<summary><strong>Commit #12 — Form Cek Kode Tiket & Deteksi 6 Kondisi Status (admin/verifikasi.php)</strong></summary>
+### Commit #12 — Form Cek Kode Tiket & Deteksi 6 Kondisi Status (admin/verifikasi.php)
 
 - **Target File:** `admin/verifikasi.php`, `admin/assets/job1.css`
 - **Kontrak Wajib:** Baris 1 wajib `require_once 'cek_session.php';` & `require_once '../config/koneksi.php';`, bungkus dengan `header_admin.php` & `footer_admin.php`. Setelah struktur HTML form & kartu selesai ditulis, tambahkan style komponen (kartu verifikasi, input cek kode, tombol, alert, dan badge status) ke `admin/assets/job1.css`.
@@ -291,10 +255,7 @@ git checkout -b feat/job1-transaksi-midtrans
   ```
 - **Cek Pemahaman:** *Mengapa di layar verifikasi kasir penting menampilkan rincian `detail_transaksi`, bukan cuma status "Valid"?*
 
-</details>
-
-<details>
-<summary><strong>Commit #13 — Aksi Redeem Kode Tiket Anti Double Redeem (admin/verifikasi.php)</strong></summary>
+### Commit #13 — Aksi Redeem Kode Tiket Anti Double Redeem (admin/verifikasi.php)
 
 - **Target File:** `admin/verifikasi.php`
 - **Alur Logika (Pseudocode PHP):**
@@ -310,10 +271,7 @@ git checkout -b feat/job1-transaksi-midtrans
   ```
 - **Cek Pemahaman:** *Kenapa klausa `AND status = 'lunas' AND tanggal_kunjungan = CURDATE()` tetap ditulis di query `UPDATE`?*
 
-</details>
-
-<details>
-<summary><strong>Commit #14 — Form Transaksi Walk-in Multi-Item & JS Subtotal (admin/transaksi/tambah.php)</strong></summary>
+### Commit #14 — Form Transaksi Walk-in Multi-Item & JS Subtotal (admin/transaksi/tambah.php)
 
 - **Target File:** `admin/transaksi/tambah.php`, `admin/assets/job1.css`
 - **Kontrak Wajib:**
@@ -333,10 +291,7 @@ git checkout -b feat/job1-transaksi-midtrans
   ```
 - **Cek Pemahaman:** *Kenapa input jumlah memakai format nama array `qty[id_layanan]`?*
 
-</details>
-
-<details>
-<summary><strong>Commit #15 — Proses Simpan Transaksi Walk-in Multi-Item (admin/transaksi/proses_tambah.php)</strong></summary>
+### Commit #15 — Proses Simpan Transaksi Walk-in Multi-Item (admin/transaksi/proses_tambah.php)
 
 - **Target File:** `admin/transaksi/proses_tambah.php`
 - **Kontrak Wajib:** Hitung ulang harga & total di PHP dari tabel `layanan`; status langsung `'terpakai'`, sumber `'walkin'`, `id_user = $_SESSION['id_user']`; bila `nama_pengunjung` atau `no_hp` kosong, simpan `NULL`.
@@ -354,12 +309,9 @@ git checkout -b feat/job1-transaksi-midtrans
   ```
 - **Cek Pemahaman:** *Apa peran `mysqli_insert_id($conn)` saat menyimpan 1 transaksi yang memiliki beberapa item?*
 
-</details>
+### Commit #16 — Integrasi Layout Publik, Export Final .sql, & Dokumentasi README.md (+ PR Final!)
 
-<details>
-<summary><strong>Commit #16 — Integrasi Layout Publik, Export Final .sql, & Dokumentasi README.md (+ PR Final!)</strong></summary>
-
-- **Target File:** `pesan_tiket.php`, `database/db_tirta_sentul.sql`, `README.md`
+- **Target File:** `pesan_tiket.php`, `assets/css/transaksi.css`, `database/db_tirta_sentul.sql`, `README.md`
 - **Alur Kerja:**
   1. Jalankan `git pull origin main` agar file Job 2 & Job 3 sudah masuk lokal.
   2. Pastikan `pesan_tiket.php` memakai `include 'includes/header.php';` & `footer.php` hasil Job 3.
@@ -374,8 +326,6 @@ git checkout -b feat/job1-transaksi-midtrans
   git push -u origin feat/job1-transaksi-midtrans
   ```
   *Buka GitHub ➔ buat Pull Request ke `main` ➔ Review & Merge!*
-
-</details>
 
 ---
 
