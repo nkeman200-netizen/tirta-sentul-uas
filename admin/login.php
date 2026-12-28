@@ -58,6 +58,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["login"])) {
 // Pesan kesalahan dari proses login (hanya tampil sekali)
 $error = isset($_SESSION["login_error"]) ? $_SESSION["login_error"] : "";
 unset($_SESSION["login_error"]);
+$pesan  = isset($_GET["pesan"]) ? $_GET["pesan"] : "";
+$status = isset($_GET["status"]) ? $_GET["status"] : "";
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -80,10 +82,19 @@ unset($_SESSION["login_error"]);
             </div>
 
             <!-- pesan error validasi JS / autentikasi PHP -->
-            <?php if ($error !== "") { ?>
+                    <?php if ($error !== "") { ?>
+            <div id="login-alert" class="alert-error" style="display: block;">
+                <?php echo htmlspecialchars($error); ?>
+            </div>
+            <?php } elseif ($status === "harus_login") { ?>
                 <div id="login-alert" class="alert-error" style="display: block;">
-                    <?php echo htmlspecialchars($error); ?>
+                    Silakan login terlebih dahulu.
                 </div>
+            <?php } elseif ($pesan === "logout") { ?>
+                <div class="alert-success">
+                    Anda berhasil logout.
+                </div>
+                <div id="login-alert" class="alert-error"></div>
             <?php } else { ?>
                 <div id="login-alert" class="alert-error"></div>
             <?php } ?>

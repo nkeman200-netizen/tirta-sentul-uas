@@ -100,3 +100,13 @@
 .btn-login:hover {
   background-color: var(--primary-hover, #0369a1);
 }
+
+.alert-success {
+  background-color: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  margin-bottom: 16px;
+}
