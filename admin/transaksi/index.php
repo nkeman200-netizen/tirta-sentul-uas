@@ -5,37 +5,66 @@ require_once '../../config/koneksi.php';
 $page_title = 'Riwayat Transaksi';
 $hari_ini   = date('Y-m-d');
 
-// Ambil kata kunci pencarian dari URL (?cari=...)
+// Ambil kata kunci pencarian & rentang tanggal dari URL (GET)
 if (isset($_GET['cari'])) {
     $cari = trim($_GET['cari']);
 } else {
     $cari = '';
 }
 
+if (isset($_GET['tgl_awal'])) {
+    $tgl_awal = trim($_GET['tgl_awal']);
+} else {
+    $tgl_awal = '';
+}
+
+if (isset($_GET['tgl_akhir'])) {
+    $tgl_akhir = trim($_GET['tgl_akhir']);
+} else {
+    $tgl_akhir = '';
+}
+
+// Cek filter mana saja yang diisi
+$ada_cari    = ($cari !== '');
+$ada_tanggal = ($tgl_awal !== '' && $tgl_akhir !== '');
+
+// Gabungkan filter secara dinamis memakai WHERE 1=1
+$sql = "SELECT t.*, u.nama_lengkap AS nama_petugas
+        FROM transaksi t
+        LEFT JOIN users u ON t.id_user = u.id
+        WHERE 1=1";
+
+if ($ada_cari) {
+    $sql .= " AND (t.nama_pengunjung LIKE ? OR t.kode_tiket LIKE ?)";
+}
+if ($ada_tanggal) {
+    $sql .= " AND t.tanggal_kunjungan BETWEEN ? AND ?";
+}
+$sql .= " ORDER BY t.created_at DESC";
+
 $stmt  = null;
 $hasil = false;
 
-if ($cari !== '') {
-    // Jika ada kata kunci, wajib pakai mysqli_prepare() (Pola B)
-    $sql = "SELECT t.*, u.nama_lengkap AS nama_petugas
-            FROM transaksi t
-            LEFT JOIN users u ON t.id_user = u.id
-            WHERE (t.nama_pengunjung LIKE ? OR t.kode_tiket LIKE ?)
-            ORDER BY t.created_at DESC";
+if (!$ada_cari && !$ada_tanggal) {
+    // Tidak ada filter: jalankan query langsung
+    $hasil = mysqli_query($conn, $sql);
+} else {
+    // Ada filter: wajib pakai prepared statement
     $stmt = mysqli_prepare($conn, $sql);
     if ($stmt) {
         $keyword = "%" . $cari . "%";
-        mysqli_stmt_bind_param($stmt, "ss", $keyword, $keyword);
+
+        if ($ada_cari && $ada_tanggal) {
+            mysqli_stmt_bind_param($stmt, "ssss", $keyword, $keyword, $tgl_awal, $tgl_akhir);
+        } elseif ($ada_cari) {
+            mysqli_stmt_bind_param($stmt, "ss", $keyword, $keyword);
+        } else {
+            mysqli_stmt_bind_param($stmt, "ss", $tgl_awal, $tgl_akhir);
+        }
+
         mysqli_stmt_execute($stmt);
         $hasil = mysqli_stmt_get_result($stmt);
     }
-} else {
-    // Jika pencarian kosong, tampilkan semua transaksi dengan LEFT JOIN users
-    $sql = "SELECT t.*, u.nama_lengkap AS nama_petugas
-            FROM transaksi t
-            LEFT JOIN users u ON t.id_user = u.id
-            ORDER BY t.created_at DESC";
-    $hasil = mysqli_query($conn, $sql);
 }
 
 $jumlah = 0;
@@ -43,27 +72,57 @@ if ($hasil) {
     $jumlah = mysqli_num_rows($hasil);
 }
 
+$total_pemasukan = 0;
+
 require_once '../layout/header_admin.php';
 ?>
 
 <section class="card-panel">
     <h2>Daftar Riwayat Transaksi</h2>
-        <form method="GET" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
-        <input
-            type="text"
-            name="cari"
-            placeholder="Cari nama pengunjung atau kode tiket..."
-            value="<?php echo htmlspecialchars($cari); ?>"
-            style="flex: 1; min-width: 220px; padding: 9px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.9rem;">
-        <button type="submit" class="btn-admin btn-primary">Cari</button>
-        <a href="index.php" class="btn-admin btn-outline">Reset</a>
+
+    <form method="GET" class="filter-form">
+        <div class="filter-group filter-search">
+            <label for="cari">Cari</label>
+            <input
+                type="text"
+                id="cari"
+                name="cari"
+                class="filter-input"
+                placeholder="Cari nama pengunjung atau kode tiket..."
+                value="<?php echo htmlspecialchars($cari); ?>">
+        </div>
+
+        <div class="filter-group">
+            <label for="tgl_awal">Dari Tanggal</label>
+            <input
+                type="date"
+                id="tgl_awal"
+                name="tgl_awal"
+                class="filter-input"
+                value="<?php echo htmlspecialchars($tgl_awal); ?>">
+        </div>
+
+        <div class="filter-group">
+            <label for="tgl_akhir">Sampai Tanggal</label>
+            <input
+                type="date"
+                id="tgl_akhir"
+                name="tgl_akhir"
+                class="filter-input"
+                value="<?php echo htmlspecialchars($tgl_akhir); ?>">
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn-admin btn-primary">Filter</button>
+            <a href="index.php" class="btn-admin btn-outline">Reset</a>
+        </div>
     </form>
 
     <?php if (!$hasil) { ?>
         <p class="empty-state">Gagal membaca data transaksi.</p>
     <?php } elseif ($jumlah === 0) { ?>
-    <?php if ($cari !== '') { ?>
-            <p class="empty-state">Transaksi dengan kata kunci "<?php echo htmlspecialchars($cari); ?>" tidak ditemukan.</p>
+        <?php if ($ada_cari || $ada_tanggal) { ?>
+            <p class="empty-state">Data transaksi sesuai filter tidak ditemukan.</p>
         <?php } else { ?>
             <p class="empty-state">Belum ada transaksi.</p>
         <?php } ?>
@@ -126,6 +185,11 @@ require_once '../layout/header_admin.php';
                             $status_label = 'Menunggu';
                             $badge_class  = 'badge-warning';
                         }
+
+                        // Hitung total pemasukan (hanya status lunas & terpakai)
+                        if ($row['status'] === 'lunas' || $row['status'] === 'terpakai') {
+                            $total_pemasukan += (int) $row['total_harga'];
+                        }
                     ?>
                         <tr>
                             <td><?php echo $no++; ?></td>
@@ -157,6 +221,11 @@ require_once '../layout/header_admin.php';
         }
         ?>
     <?php } ?>
+
+    <div class="summary-box">
+        <span>Total Pemasukan Terfilter (Lunas &amp; Terpakai):</span>
+        <strong>Rp <?php echo number_format($total_pemasukan, 0, ',', '.'); ?></strong>
+    </div>
 </section>
 
 <?php
