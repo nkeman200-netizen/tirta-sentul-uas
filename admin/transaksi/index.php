@@ -5,12 +5,38 @@ require_once '../../config/koneksi.php';
 $page_title = 'Riwayat Transaksi';
 $hari_ini   = date('Y-m-d');
 
-// Wajib LEFT JOIN users agar transaksi online (id_user = NULL) tetap tampil
-$sql = "SELECT t.*, u.nama_lengkap AS nama_petugas
-        FROM transaksi t
-        LEFT JOIN users u ON t.id_user = u.id
-        ORDER BY t.created_at DESC";
-$hasil = mysqli_query($conn, $sql);
+// Ambil kata kunci pencarian dari URL (?cari=...)
+if (isset($_GET['cari'])) {
+    $cari = trim($_GET['cari']);
+} else {
+    $cari = '';
+}
+
+$stmt  = null;
+$hasil = false;
+
+if ($cari !== '') {
+    // Jika ada kata kunci, wajib pakai mysqli_prepare() (Pola B)
+    $sql = "SELECT t.*, u.nama_lengkap AS nama_petugas
+            FROM transaksi t
+            LEFT JOIN users u ON t.id_user = u.id
+            WHERE (t.nama_pengunjung LIKE ? OR t.kode_tiket LIKE ?)
+            ORDER BY t.created_at DESC";
+    $stmt = mysqli_prepare($conn, $sql);
+    if ($stmt) {
+        $keyword = "%" . $cari . "%";
+        mysqli_stmt_bind_param($stmt, "ss", $keyword, $keyword);
+        mysqli_stmt_execute($stmt);
+        $hasil = mysqli_stmt_get_result($stmt);
+    }
+} else {
+    // Jika pencarian kosong, tampilkan semua transaksi dengan LEFT JOIN users
+    $sql = "SELECT t.*, u.nama_lengkap AS nama_petugas
+            FROM transaksi t
+            LEFT JOIN users u ON t.id_user = u.id
+            ORDER BY t.created_at DESC";
+    $hasil = mysqli_query($conn, $sql);
+}
 
 $jumlah = 0;
 if ($hasil) {
@@ -22,11 +48,25 @@ require_once '../layout/header_admin.php';
 
 <section class="card-panel">
     <h2>Daftar Riwayat Transaksi</h2>
+        <form method="GET" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
+        <input
+            type="text"
+            name="cari"
+            placeholder="Cari nama pengunjung atau kode tiket..."
+            value="<?php echo htmlspecialchars($cari); ?>"
+            style="flex: 1; min-width: 220px; padding: 9px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.9rem;">
+        <button type="submit" class="btn-admin btn-primary">Cari</button>
+        <a href="index.php" class="btn-admin btn-outline">Reset</a>
+    </form>
 
     <?php if (!$hasil) { ?>
         <p class="empty-state">Gagal membaca data transaksi.</p>
     <?php } elseif ($jumlah === 0) { ?>
-        <p class="empty-state">Belum ada transaksi.</p>
+    <?php if ($cari !== '') { ?>
+            <p class="empty-state">Transaksi dengan kata kunci "<?php echo htmlspecialchars($cari); ?>" tidak ditemukan.</p>
+        <?php } else { ?>
+            <p class="empty-state">Belum ada transaksi.</p>
+        <?php } ?>
     <?php } else { ?>
         <div class="table-responsive">
             <table class="table-admin">
@@ -110,7 +150,12 @@ require_once '../layout/header_admin.php';
                 </tbody>
             </table>
         </div>
-        <?php mysqli_free_result($hasil); ?>
+        <?php
+        mysqli_free_result($hasil);
+        if ($stmt) {
+            mysqli_stmt_close($stmt);
+        }
+        ?>
     <?php } ?>
 </section>
 
