@@ -360,3 +360,98 @@
   font-size: 1.2rem;
   color: var(--primary-hover, #0369a1);
 }
+
+/* DETAIL & CETAK STRUK — Tampilan Layar & Aturan @media print */
+.struk-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.struk-area {
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 8px;
+  padding: 24px;
+  background-color: var(--white, #ffffff);
+}
+
+.struk-kop {
+  text-align: center;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 2px dashed var(--border-color, #e2e8f0);
+}
+
+.struk-kop h2 {
+  margin: 0 0 4px 0;
+  font-size: 1.2rem;
+  color: var(--navy-color, #0a192f);
+  letter-spacing: 0.5px;
+}
+
+.struk-kop p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted, #64748b);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  padding: 16px;
+  background-color: var(--bg-light, #f8fafc);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-size: 0.92rem;
+}
+
+.struk-subtitle {
+  font-size: 1rem;
+  color: var(--navy-color, #0a192f);
+  margin: 0 0 12px 0;
+}
+
+.struk-footer {
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--text-muted, #64748b);
+  margin: 18px 0 0 0;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border-color, #e2e8f0);
+}
+
+@media print {
+  .admin-sidebar,
+  .admin-topbar,
+  .no-print {
+    display: none !important;
+  }
+
+  .admin-wrapper {
+    display: block;
+  }
+
+  .admin-main,
+  .card-panel {
+    padding: 0;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+  }
+
+  .struk-area {
+    border: none;
+    padding: 0;
+    width: 100%;
+  }
+
+  .detail-grid {
+    grid-template-columns: repeat(2, 1fr);
+    background-color: #ffffff;
+  }
+}
