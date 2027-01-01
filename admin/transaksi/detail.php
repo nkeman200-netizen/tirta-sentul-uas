@@ -107,69 +107,82 @@ require_once '../layout/header_admin.php';
         }
         ?>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;">
-            <h2 style="margin: 0;">Detail Transaksi</h2>
+               <div class="struk-actions no-print">
             <a href="index.php" class="btn-admin btn-outline">Kembali ke Riwayat</a>
+            <button type="button" onclick="window.print()" class="btn-admin btn-primary">
+                Cetak Struk
+            </button>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; padding: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 20px; font-size: 0.92rem;">
-            <div><strong>Kode Tiket:</strong><br><?php echo htmlspecialchars($kode_tiket); ?></div>
-            <div><strong>Sumber:</strong><br><?php echo $sumber; ?></div>
-            <div><strong>Nama Pengunjung:</strong><br><?php echo htmlspecialchars($nama_pengunjung); ?></div>
-            <div><strong>No. HP:</strong><br><?php echo htmlspecialchars($no_hp); ?></div>
-            <div><strong>Tanggal Kunjungan:</strong><br><?php echo htmlspecialchars($transaksi['tanggal_kunjungan']); ?></div>
-            <div>
-                <strong>Status:</strong><br>
-                <span class="badge <?php echo $badge_class; ?>"><?php echo $status_label; ?></span>
+        <div class="struk-area">
+            <div class="struk-kop">
+                <h2>TIRTA SENTUL WATERPARK &amp; HALL CILACAP</h2>
+                <p>Jl. Gatot Subroto No. 8, Sidanegara, Cilacap &bull; Bukti Transaksi Resmi</p>
             </div>
-            <div><strong>Petugas:</strong><br><?php echo htmlspecialchars($nama_petugas); ?></div>
-            <div><strong>Waktu Transaksi:</strong><br><?php echo htmlspecialchars($transaksi['created_at']); ?></div>
-        </div>
 
-        <h2>Rincian Item</h2>
+            <div class="detail-grid">
+                <div><strong>Kode Tiket:</strong><br><?php echo htmlspecialchars($kode_tiket); ?></div>
+                <div><strong>Sumber:</strong><br><?php echo $sumber; ?></div>
+                <div><strong>Nama Pengunjung:</strong><br><?php echo htmlspecialchars($nama_pengunjung); ?></div>
+                <div><strong>No. HP:</strong><br><?php echo htmlspecialchars($no_hp); ?></div>
+                <div><strong>Tanggal Kunjungan:</strong><br><?php echo htmlspecialchars($transaksi['tanggal_kunjungan']); ?></div>
+                <div>
+                    <strong>Status:</strong><br>
+                    <span class="badge <?php echo $badge_class; ?>"><?php echo $status_label; ?></span>
+                </div>
+                <div><strong>Petugas:</strong><br><?php echo htmlspecialchars($nama_petugas); ?></div>
+                <div><strong>Waktu Transaksi:</strong><br><?php echo htmlspecialchars($transaksi['created_at']); ?></div>
+            </div>
 
-        <?php if (!$hasil_detail || $jumlah_item === 0) { ?>
-            <p class="empty-state">Belum ada rincian item untuk transaksi ini.</p>
-        <?php } else { ?>
-            <div class="table-responsive">
-                <table class="table-admin">
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Nama Layanan</th>
-                            <th>Harga Satuan</th>
-                            <th>Qty</th>
-                            <th>Subtotal</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php
-                        $no = 1;
-                        while ($item = mysqli_fetch_assoc($hasil_detail)) {
-                        ?>
+            <h3 class="struk-subtitle">Rincian Item</h3>
+
+            <?php if (!$hasil_detail || $jumlah_item === 0) { ?>
+                <p class="empty-state">Belum ada rincian item untuk transaksi ini.</p>
+            <?php } else { ?>
+                <div class="table-responsive">
+                    <table class="table-admin">
+                        <thead>
                             <tr>
-                                <td><?php echo $no++; ?></td>
-                                <td><?php echo htmlspecialchars($item['nama']); ?></td>
-                                <td>Rp <?php echo number_format((int) $item['harga_satuan'], 0, ',', '.'); ?></td>
-                                <td><?php echo (int) $item['qty']; ?> <?php echo htmlspecialchars($item['satuan']); ?></td>
-                                <td>Rp <?php echo number_format((int) $item['subtotal'], 0, ',', '.'); ?></td>
+                                <th>No</th>
+                                <th>Nama Layanan</th>
+                                <th>Harga Satuan</th>
+                                <th>Qty</th>
+                                <th>Subtotal</th>
                             </tr>
-                        <?php } ?>
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            <?php
+                            $no = 1;
+                            while ($item = mysqli_fetch_assoc($hasil_detail)) {
+                            ?>
+                                <tr>
+                                    <td><?php echo $no++; ?></td>
+                                    <td><?php echo htmlspecialchars($item['nama']); ?></td>
+                                    <td>Rp <?php echo number_format((int) $item['harga_satuan'], 0, ',', '.'); ?></td>
+                                    <td><?php echo (int) $item['qty']; ?> <?php echo htmlspecialchars($item['satuan']); ?></td>
+                                    <td>Rp <?php echo number_format((int) $item['subtotal'], 0, ',', '.'); ?></td>
+                                </tr>
+                            <?php } ?>
+                        </tbody>
+                    </table>
+                </div>
+                <?php mysqli_free_result($hasil_detail); ?>
+            <?php } ?>
+
+            <?php
+            if ($stmt_detail) {
+                mysqli_stmt_close($stmt_detail);
+            }
+            ?>
+
+            <div class="summary-box">
+                <span>Grand Total:</span>
+                <strong>Rp <?php echo number_format((int) $transaksi['total_harga'], 0, ',', '.'); ?></strong>
             </div>
-            <?php mysqli_free_result($hasil_detail); ?>
-        <?php } ?>
 
-        <?php
-        if ($stmt_detail) {
-            mysqli_stmt_close($stmt_detail);
-        }
-        ?>
-
-        <div class="summary-box">
-            <span>Grand Total:</span>
-            <strong>Rp <?php echo number_format((int) $transaksi['total_harga'], 0, ',', '.'); ?></strong>
+            <p class="struk-footer">
+                Terima kasih atas kunjungan Anda di Tirta Sentul Waterpark &amp; Hall Cilacap.
+            </p>
         </div>
     <?php } ?>
 </section>
