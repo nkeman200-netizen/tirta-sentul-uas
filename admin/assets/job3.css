@@ -200,3 +200,10 @@
   border: 1px solid var(--border-color);
   display: block;
 }
+
+.form-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
