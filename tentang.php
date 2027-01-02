@@ -1,34 +1,7 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tentang Kami - Tirta Sentul Waterpark & Hall Cilacap</title>
-  <link rel="icon" type="image/svg+xml" href="assets/images/logo-icon.svg">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-  <!-- HEADER BERSAMA -->
-  <header class="site-header">
-    <div class="container navbar">
-      <a href="index.html" class="brand-logo" aria-label="Tirta Sentul Waterpark & Hall">
-        <img src="assets/images/logo.svg" alt="Tirta Sentul Waterpark & Hall" class="brand-logo-img">
-      </a>
-
-      <nav>
-        <ul class="nav-links">
-          <li><a href="index.html">Beranda</a></li>
-          <li><a href="tentang.html">Tentang Kami</a></li>
-          <li><a href="fasilitas.html">Fasilitas</a></li>
-        </ul>
-      </nav>
-
-      <a href="https://maps.google.com/?q=Sentul+Waterpark+Cilacap" target="_blank" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.85rem;">
-        Petunjuk Rute
-      </a>
-    </div>
-  </header>
+<?php
+$page_title = 'Tentang Kami';
+include 'includes/header.php';
+?>
 
   <!-- =======================================================================
        AREA KERJA PIC 2: HALAMAN TENTANG KAMI
@@ -107,49 +80,4 @@
     </section>
   </main>
 
-  <!-- FOOTER BERSAMA -->
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-col">
-        <h3>Tirta Sentul Cilacap</h3>
-        <p>Destinasi rekreasi air dan arena olahraga semi-indoor di Cilacap. Berenang nyaman, sejuk tanpa terik matahari langsung.</p>
-      </div>
-
-      <div class="footer-col">
-        <h4>Navigasi</h4>
-        <ul class="footer-links">
-          <li><a href="index.html">Beranda</a></li>
-          <li><a href="tentang.html">Tentang Kami</a></li>
-          <li><a href="fasilitas.html">Fasilitas</a></li>
-          <li><a href="https://maps.google.com/?q=Sentul+Waterpark+Cilacap" target="_blank">Google Maps</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h4>Jam & Tiket</h4>
-        <ul class="footer-links">
-          <li>Buka: 07.00 – 17.00 WIB</li>
-          <li>Weekday: Rp 15.000</li>
-          <li>Weekend: Rp 20.000</li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h4>Kontak & Lokasi</h4>
-        <div class="footer-contact-item">
-          <span>📍 Jl. Gatot Subroto No. 8, Sidanegara, Cilacap</span>
-        </div>
-        <div class="footer-contact-item">
-          <span>📞 WhatsApp: +62 85326125864</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="container footer-bottom">
-      <p>&copy; 2026 Tirta Sentul Waterpark & Hall Cilacap.</p>
-    </div>
-  </footer>
-
-  <script src="script.js"></script>
-</body>
-</html>
+<?php include 'includes/footer.php'; ?>

@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let currentFile = currentPath.substring(currentPath.lastIndexOf("/") + 1);
   if (!currentFile || currentFile === "") {
-    currentFile = "index.html";
+    currentFile = "index.php";
   }
 
   navLinks.forEach((link) => {
